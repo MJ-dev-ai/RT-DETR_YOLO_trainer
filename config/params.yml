@@ -6,9 +6,10 @@ model:
 weights:
     root: weights/
     filename: RTv4-S-hgnet.pth  # 저장 또는 재개할 파일명
-    # 둘 다 false: 새 학습 / 둘 다 true: 오류
+    # All false: from scratch. Enable only one weight mode.
     download: false  # 기본 가중치를 받아 새 학습
     resume: false    # root/filename에서 학습 재개
+    tuning: false    # Load compatible model weights only; reset epoch and optimizer.
 
 runtime:
     device: cuda:0  # 또는 cpu

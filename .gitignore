@@ -56,3 +56,6 @@ tests/
 
 # Local commit messages
 /commit_messages.md
+
+# Test Datset roots
+datasets/

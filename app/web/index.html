@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RT-DETR · Training Studio</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body>
+<header><div class="brand"><span class="logo">R</span><div><strong>RT-DETR</strong><small>TRAINING STUDIO / WEB</small></div></div><span id="connection" class="badge">Disconnected</span><div class="auth"><input id="token" type="password" autocomplete="off" aria-label="Access token" placeholder="Access token from run_web"><button id="connect">Connect</button></div></header>
+<main>
+<section class="hud" aria-label="Current status">
+<article><small>DATASET</small><strong id="hud-dataset">Not selected</strong><span id="hud-classes">Select a server folder</span></article>
+<article><small>TRAIN WEIGHTS</small><strong id="hud-train">From scratch</strong><span id="hud-train-path">No checkpoint selected</span></article>
+<article><small>EVAL WEIGHTS</small><strong id="hud-eval">Not selected</strong><span id="hud-eval-path">Checkpoint required</span></article>
+<article><small>EXECUTION</small><strong id="hud-execution">Idle</strong><span id="hud-job">All computation runs on the server</span></article>
+</section>
+<section class="paths panel"><div class="path-row"><label for="dataset">Dataset root</label><input id="dataset" placeholder="datasets/my_dataset"><button data-browse="dataset">Browse</button><button id="load-dataset">Load / Rescan</button></div><div class="path-row"><label for="output">Output root</label><input id="output" placeholder="output"><button data-browse="output">Browse</button><button id="apply-output">Apply</button></div><small id="path-hint">Server paths are relative to the configured project root. Output creates logs/ and runs/ for each task.</small></section>
+<div id="notice" role="status" aria-live="polite">Open the access URL printed by run_web to connect.</div>
+<div class="workspace-bar"><nav aria-label="Task"><button class="tab active" data-mode="train">Train</button><button class="tab" data-mode="eval">Eval</button></nav><div class="history"><label for="history">Run history</label><select id="history"><option value="">No runs yet</option></select><button id="refresh">Refresh</button><small id="updated">Auto refresh: 30s</small></div></div>
+<div class="workspace">
+<aside class="panel"><div class="section-title"><h2 id="settings-title">Train settings</h2><span class="badge">SERVER</span></div><fieldset id="settings"><div class="weight-row"><label for="weights">Checkpoint</label><input id="weights" placeholder="weights/model.pth"><div class="button-row"><button data-browse="weights">Browse weights</button><button id="load-weights">Load</button></div></div><div id="train-fields" class="fields"></div><div id="eval-fields" class="fields" hidden></div></fieldset><p class="hint">Configuration is saved with each run. Existing runs are preserved.</p></aside>
+<section class="dashboard">
+<div class="runbar panel"><div><strong id="run-title">Ready to configure</strong><small id="run-path">Select a dataset to begin</small></div><div class="button-row"><button id="run" class="primary" disabled>Run Train</button><button id="stop" class="danger" disabled>Stop</button></div></div>
+<div class="progress-row"><progress id="progress" value="0" max="100"></progress><span id="progress-label">Waiting for a run</span></div>
+<div id="cards" class="cards"></div>
+<div id="train-charts" class="chart-grid"><article class="panel chart"><h3>Training loss</h3><svg id="loss-chart" role="img" aria-label="Training loss by epoch"></svg></article><article class="panel chart"><h3>Validation metrics</h3><svg id="metric-chart" role="img" aria-label="Validation metrics by epoch"></svg><small class="legend">mAP <b>mAP50</b> <i>F1</i></small></article></div>
+<section id="reports" hidden><div class="section-title"><h2>Validation report</h2><span id="report-source" class="hint"></span></div><div class="report-grid"><article class="panel chart"><div class="button-row"><select id="curve" aria-label="Curve type"><option>PR</option><option>P</option><option>R</option><option>F1</option></select><select id="curve-class" aria-label="Curve class"><option value="0">All classes</option></select></div><svg id="curve-chart" role="img" aria-label="Validation curve"></svg><small id="curve-axis">Recall / Precision</small></article><article class="panel matrix"><div class="section-title"><h3>Confusion matrix</h3><label class="check"><input id="normalized" type="checkbox" checked>Normalized</label></div><img id="matrix" alt="Confusion matrix"><p id="matrix-empty" class="hint">No matrix available</p></article></div><article class="panel table-wrap"><table><thead><tr><th>Class</th><th>Images</th><th>Instances</th><th>Precision</th><th>Recall</th><th>F1</th><th>AP50</th><th>mAP</th></tr></thead><tbody id="performance"></tbody></table></article></section>
+<article id="eval-empty" class="panel empty" hidden>Run evaluation to generate curves, a confusion matrix and per-class metrics.</article>
+<details class="panel console" open><summary>Process console <small>Last 160 KB · refreshed every 30 seconds</small></summary><pre id="console">No process output yet.</pre></details>
+<details class="panel artifacts"><summary>Saved configuration &amp; reports</summary><div id="artifacts" class="button-row"><span class="hint">Files will appear after a run starts.</span></div></details>
+</section></div>
+</main>
+<dialog id="browser"><div class="section-title"><h2 id="browser-title">Server files</h2><button id="close-browser" aria-label="Close file browser">Close</button></div><div class="button-row"><button id="browser-up">Up</button><input id="browser-path" value="." aria-label="Server directory"><button id="browser-go">Go</button></div><p class="hint" id="browser-hint">Choose a directory on the execution computer.</p><div id="browser-list"></div><div class="dialog-footer"><button id="browser-select" class="primary">Select this folder</button></div></dialog>
+</body></html>

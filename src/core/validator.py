@@ -333,6 +333,49 @@ def plot_metrics_curves(coco_evaluator: CocoEvaluator, confusion_matrix: np.ndar
         figure.savefig(output / filename, dpi=250)
         figure.clear()
 
+    # Reuse the computed curves in the desktop viewer; no extra evaluation pass.
+    rows = []
+    precision = coco.eval.get("precision")
+    area_index = params.areaRngLbl.index("all")
+    evaluated_ids = set(coco_evaluator.img_ids)
+    for index, category_id in enumerate(category_ids):
+        annotations = [ann for ann in coco_evaluator.coco_gt.catToImgs.get(category_id, [])
+                       if ann in evaluated_ids]
+        instances = sum(
+            ann["category_id"] == category_id and not ann.get("iscrowd", 0)
+            and not ann.get("ignore", 0)
+            for image_id in evaluated_ids
+            for ann in coco_evaluator.coco_gt.imgToAnns.get(image_id, [])
+        )
+        tp = int(confusion_matrix[index, index])
+        predicted = int(confusion_matrix[index].sum())
+        targets = int(confusion_matrix[:, index].sum())
+        p, r = tp / predicted if predicted else 0.0, tp / targets if targets else 0.0
+        if precision is None:
+            ap = ap50 = np.array([-1.])
+        else:
+            category_index = list(params.catIds).index(category_id)
+            ap = precision[:, :, category_index, area_index, -1]
+            ap50 = ap[np.flatnonzero(np.isclose(params.iouThrs, 0.5))[0]]
+        rows.append(dict(name=names[index], images=len(set(annotations)),
+                         instances=int(instances), precision=p, recall=r,
+                         f1=2*p*r/(p+r) if p+r else 0.0,
+                         ap50=float(ap50[ap50 >= 0].mean()) if (ap50 >= 0).any() else None,
+                         map=float(ap[ap >= 0].mean()) if (ap >= 0).any() else None))
+    report = {
+        "classes": rows, "confusion_matrix": confusion_matrix.tolist(),
+        "curves": {
+            key: {"x": (recall_grid if key == "PR" else thresholds).tolist(),
+                  "y": [[float(value) if np.isfinite(value) else None for value in
+                         (pr_curves[index] if key == "PR" else curves[index][key])]
+                        for index in range(len(names) + 1)]}
+            for key in ("PR", "P", "R", "F1")
+        },
+    }
+    (output / "report.json").write_text(
+        json.dumps(report, ensure_ascii=False, allow_nan=False), encoding="utf-8"
+    )
+
 
 
 def save_validation_reports(

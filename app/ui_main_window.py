@@ -33,36 +33,133 @@ class Ui_MainWindow(object):
         self.centralWidget = QWidget(MainWindow)
         self.centralWidget.setObjectName(u"centralWidget")
         self.mainLayout = QVBoxLayout(self.centralWidget)
-        self.mainLayout.setSpacing(12)
+        self.mainLayout.setSpacing(8)
         self.mainLayout.setObjectName(u"mainLayout")
-        self.headerLayout = QHBoxLayout()
+        self.statusHud = QFrame(self.centralWidget)
+        self.statusHud.setObjectName(u"statusHud")
+        self.statusHud.setMinimumSize(QSize(0, 92))
+        self.headerLayout = QHBoxLayout(self.statusHud)
         self.headerLayout.setSpacing(12)
         self.headerLayout.setObjectName(u"headerLayout")
-        self.appTitle = QLabel(self.centralWidget)
+        self.headerLayout.setContentsMargins(12, 12, 12, 12)
+        self.brandLayout = QVBoxLayout()
+        self.brandLayout.setSpacing(4)
+        self.brandLayout.setObjectName(u"brandLayout")
+        self.appTitle = QLabel(self.statusHud)
         self.appTitle.setObjectName(u"appTitle")
 
-        self.headerLayout.addWidget(self.appTitle)
+        self.brandLayout.addWidget(self.appTitle)
 
-        self.subtitleLabel = QLabel(self.centralWidget)
+        self.subtitleLabel = QLabel(self.statusHud)
         self.subtitleLabel.setObjectName(u"subtitleLabel")
 
-        self.headerLayout.addWidget(self.subtitleLabel)
+        self.brandLayout.addWidget(self.subtitleLabel)
 
-        self.globalStatusLabel = QLabel(self.centralWidget)
+
+        self.headerLayout.addLayout(self.brandLayout)
+
+        self.hudDatasetCard = QFrame(self.statusHud)
+        self.hudDatasetCard.setObjectName(u"hudDatasetCard")
+        self.hudDatasetLayout = QVBoxLayout(self.hudDatasetCard)
+        self.hudDatasetLayout.setSpacing(4)
+        self.hudDatasetLayout.setObjectName(u"hudDatasetLayout")
+        self.hudDatasetLayout.setContentsMargins(10, 10, 10, 10)
+        self.hudDatasetTitle = QLabel(self.hudDatasetCard)
+        self.hudDatasetTitle.setObjectName(u"hudDatasetTitle")
+
+        self.hudDatasetLayout.addWidget(self.hudDatasetTitle)
+
+        self.hudDatasetValue = QLabel(self.hudDatasetCard)
+        self.hudDatasetValue.setObjectName(u"hudDatasetValue")
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.hudDatasetValue.sizePolicy().hasHeightForWidth())
+        self.hudDatasetValue.setSizePolicy(sizePolicy)
+
+        self.hudDatasetLayout.addWidget(self.hudDatasetValue)
+
+
+        self.headerLayout.addWidget(self.hudDatasetCard)
+
+        self.hudTrainWeightsCard = QFrame(self.statusHud)
+        self.hudTrainWeightsCard.setObjectName(u"hudTrainWeightsCard")
+        self.hudTrainWeightsLayout = QVBoxLayout(self.hudTrainWeightsCard)
+        self.hudTrainWeightsLayout.setSpacing(4)
+        self.hudTrainWeightsLayout.setObjectName(u"hudTrainWeightsLayout")
+        self.hudTrainWeightsLayout.setContentsMargins(10, 10, 10, 10)
+        self.hudTrainWeightsTitle = QLabel(self.hudTrainWeightsCard)
+        self.hudTrainWeightsTitle.setObjectName(u"hudTrainWeightsTitle")
+
+        self.hudTrainWeightsLayout.addWidget(self.hudTrainWeightsTitle)
+
+        self.hudTrainWeightsValue = QLabel(self.hudTrainWeightsCard)
+        self.hudTrainWeightsValue.setObjectName(u"hudTrainWeightsValue")
+        sizePolicy.setHeightForWidth(self.hudTrainWeightsValue.sizePolicy().hasHeightForWidth())
+        self.hudTrainWeightsValue.setSizePolicy(sizePolicy)
+
+        self.hudTrainWeightsLayout.addWidget(self.hudTrainWeightsValue)
+
+
+        self.headerLayout.addWidget(self.hudTrainWeightsCard)
+
+        self.hudEvalWeightsCard = QFrame(self.statusHud)
+        self.hudEvalWeightsCard.setObjectName(u"hudEvalWeightsCard")
+        self.hudEvalWeightsLayout = QVBoxLayout(self.hudEvalWeightsCard)
+        self.hudEvalWeightsLayout.setSpacing(4)
+        self.hudEvalWeightsLayout.setObjectName(u"hudEvalWeightsLayout")
+        self.hudEvalWeightsLayout.setContentsMargins(10, 10, 10, 10)
+        self.hudEvalWeightsTitle = QLabel(self.hudEvalWeightsCard)
+        self.hudEvalWeightsTitle.setObjectName(u"hudEvalWeightsTitle")
+
+        self.hudEvalWeightsLayout.addWidget(self.hudEvalWeightsTitle)
+
+        self.hudEvalWeightsValue = QLabel(self.hudEvalWeightsCard)
+        self.hudEvalWeightsValue.setObjectName(u"hudEvalWeightsValue")
+        sizePolicy.setHeightForWidth(self.hudEvalWeightsValue.sizePolicy().hasHeightForWidth())
+        self.hudEvalWeightsValue.setSizePolicy(sizePolicy)
+
+        self.hudEvalWeightsLayout.addWidget(self.hudEvalWeightsValue)
+
+
+        self.headerLayout.addWidget(self.hudEvalWeightsCard)
+
+        self.hudExecutionCard = QFrame(self.statusHud)
+        self.hudExecutionCard.setObjectName(u"hudExecutionCard")
+        self.hudExecutionLayout = QVBoxLayout(self.hudExecutionCard)
+        self.hudExecutionLayout.setSpacing(4)
+        self.hudExecutionLayout.setObjectName(u"hudExecutionLayout")
+        self.hudExecutionLayout.setContentsMargins(10, 10, 10, 10)
+        self.hudExecutionTitle = QLabel(self.hudExecutionCard)
+        self.hudExecutionTitle.setObjectName(u"hudExecutionTitle")
+
+        self.hudExecutionLayout.addWidget(self.hudExecutionTitle)
+
+        self.globalStatusLabel = QLabel(self.hudExecutionCard)
         self.globalStatusLabel.setObjectName(u"globalStatusLabel")
+        sizePolicy.setHeightForWidth(self.globalStatusLabel.sizePolicy().hasHeightForWidth())
+        self.globalStatusLabel.setSizePolicy(sizePolicy)
 
-        self.headerLayout.addWidget(self.globalStatusLabel)
+        self.hudExecutionLayout.addWidget(self.globalStatusLabel)
 
 
-        self.mainLayout.addLayout(self.headerLayout)
+        self.headerLayout.addWidget(self.hudExecutionCard)
+
+        self.headerLayout.setStretch(0, 1)
+        self.headerLayout.setStretch(1, 1)
+        self.headerLayout.setStretch(2, 1)
+        self.headerLayout.setStretch(3, 1)
+        self.headerLayout.setStretch(4, 1)
+
+        self.mainLayout.addWidget(self.statusHud)
 
         self.datasetGroup = QGroupBox(self.centralWidget)
         self.datasetGroup.setObjectName(u"datasetGroup")
         self.datasetGroupLayout = QVBoxLayout(self.datasetGroup)
-        self.datasetGroupLayout.setSpacing(12)
+        self.datasetGroupLayout.setSpacing(4)
         self.datasetGroupLayout.setObjectName(u"datasetGroupLayout")
         self.datasetPathLayout = QHBoxLayout()
-        self.datasetPathLayout.setSpacing(12)
+        self.datasetPathLayout.setSpacing(4)
         self.datasetPathLayout.setObjectName(u"datasetPathLayout")
         self.datasetPathEdit = QLineEdit(self.datasetGroup)
         self.datasetPathEdit.setObjectName(u"datasetPathEdit")
@@ -85,7 +182,7 @@ class Ui_MainWindow(object):
         self.datasetGroupLayout.addLayout(self.datasetPathLayout)
 
         self.datasetSummaryLayout = QHBoxLayout()
-        self.datasetSummaryLayout.setSpacing(12)
+        self.datasetSummaryLayout.setSpacing(4)
         self.datasetSummaryLayout.setObjectName(u"datasetSummaryLayout")
         self.datasetSplitStatusLabel = QLabel(self.datasetGroup)
         self.datasetSplitStatusLabel.setObjectName(u"datasetSplitStatusLabel")
@@ -121,20 +218,21 @@ class Ui_MainWindow(object):
         self.trainSettingsScroll = QScrollArea(self.trainSplitter)
         self.trainSettingsScroll.setObjectName(u"trainSettingsScroll")
         self.trainSettingsScroll.setWidgetResizable(True)
-        self.trainSettingsScroll.setMinimumSize(QSize(325, 0))
-        self.trainSettingsScroll.setMaximumSize(QSize(380, 16777215))
+        self.trainSettingsScroll.setMinimumSize(QSize(280, 0))
+        self.trainSettingsScroll.setMaximumSize(QSize(330, 16777215))
         self.trainSettings = QWidget()
         self.trainSettings.setObjectName(u"trainSettings")
         self.trainSettingsLayout = QVBoxLayout(self.trainSettings)
-        self.trainSettingsLayout.setSpacing(12)
+        self.trainSettingsLayout.setSpacing(6)
         self.trainSettingsLayout.setObjectName(u"trainSettingsLayout")
+        self.trainSettingsLayout.setContentsMargins(4, -1, 4, -1)
         self.trainModelGroup = QGroupBox(self.trainSettings)
         self.trainModelGroup.setObjectName(u"trainModelGroup")
         self.trainModelGroupLayout = QVBoxLayout(self.trainModelGroup)
         self.trainModelGroupLayout.setSpacing(12)
         self.trainModelGroupLayout.setObjectName(u"trainModelGroupLayout")
         self.trainModelForm = QFormLayout()
-        self.trainModelForm.setSpacing(12)
+        self.trainModelForm.setSpacing(6)
         self.trainModelForm.setObjectName(u"trainModelForm")
         self.trainBackboneComboLabel = QLabel(self.trainModelGroup)
         self.trainBackboneComboLabel.setObjectName(u"trainBackboneComboLabel")
@@ -182,6 +280,7 @@ class Ui_MainWindow(object):
         self.trainWeightModeCombo.addItem("")
         self.trainWeightModeCombo.addItem("")
         self.trainWeightModeCombo.addItem("")
+        self.trainWeightModeCombo.addItem("")
         self.trainWeightModeCombo.setObjectName(u"trainWeightModeCombo")
 
         self.trainModelForm.setWidget(2, QFormLayout.ItemRole.FieldRole, self.trainWeightModeCombo)
@@ -209,7 +308,7 @@ class Ui_MainWindow(object):
         self.trainParametersGroupLayout.setSpacing(12)
         self.trainParametersGroupLayout.setObjectName(u"trainParametersGroupLayout")
         self.trainParametersForm = QFormLayout()
-        self.trainParametersForm.setSpacing(12)
+        self.trainParametersForm.setSpacing(6)
         self.trainParametersForm.setObjectName(u"trainParametersForm")
         self.trainEpochsSpinLabel = QLabel(self.trainParametersGroup)
         self.trainEpochsSpinLabel.setObjectName(u"trainEpochsSpinLabel")
@@ -411,15 +510,16 @@ class Ui_MainWindow(object):
 
         self.trainOutputGroupLayout.addWidget(self.trainRunNameEdit)
 
-        self.trainRunsEdit = QLineEdit(self.trainOutputGroup)
-        self.trainRunsEdit.setObjectName(u"trainRunsEdit")
+        self.trainOutputRootEdit = QLineEdit(self.trainOutputGroup)
+        self.trainOutputRootEdit.setObjectName(u"trainOutputRootEdit")
 
-        self.trainOutputGroupLayout.addWidget(self.trainRunsEdit)
+        self.trainOutputGroupLayout.addWidget(self.trainOutputRootEdit)
 
-        self.trainLogsEdit = QLineEdit(self.trainOutputGroup)
-        self.trainLogsEdit.setObjectName(u"trainLogsEdit")
+        self.trainOutputHint = QLabel(self.trainOutputGroup)
+        self.trainOutputHint.setObjectName(u"trainOutputHint")
+        self.trainOutputHint.setWordWrap(True)
 
-        self.trainOutputGroupLayout.addWidget(self.trainLogsEdit)
+        self.trainOutputGroupLayout.addWidget(self.trainOutputHint)
 
         self.trainOutputBrowseButton = QPushButton(self.trainOutputGroup)
         self.trainOutputBrowseButton.setObjectName(u"trainOutputBrowseButton")
@@ -466,8 +566,9 @@ class Ui_MainWindow(object):
         self.trainEpochCard = QFrame(self.trainDashboard)
         self.trainEpochCard.setObjectName(u"trainEpochCard")
         self.trainEpochCardLayout = QVBoxLayout(self.trainEpochCard)
-        self.trainEpochCardLayout.setSpacing(12)
+        self.trainEpochCardLayout.setSpacing(4)
         self.trainEpochCardLayout.setObjectName(u"trainEpochCardLayout")
+        self.trainEpochCardLayout.setContentsMargins(8, 8, 8, 8)
         self.trainEpochCardTitle = QLabel(self.trainEpochCard)
         self.trainEpochCardTitle.setObjectName(u"trainEpochCardTitle")
 
@@ -484,8 +585,9 @@ class Ui_MainWindow(object):
         self.trainLossCard = QFrame(self.trainDashboard)
         self.trainLossCard.setObjectName(u"trainLossCard")
         self.trainLossCardLayout = QVBoxLayout(self.trainLossCard)
-        self.trainLossCardLayout.setSpacing(12)
+        self.trainLossCardLayout.setSpacing(4)
         self.trainLossCardLayout.setObjectName(u"trainLossCardLayout")
+        self.trainLossCardLayout.setContentsMargins(8, 8, 8, 8)
         self.trainLossCardTitle = QLabel(self.trainLossCard)
         self.trainLossCardTitle.setObjectName(u"trainLossCardTitle")
 
@@ -502,8 +604,9 @@ class Ui_MainWindow(object):
         self.trainMapCard = QFrame(self.trainDashboard)
         self.trainMapCard.setObjectName(u"trainMapCard")
         self.trainMapCardLayout = QVBoxLayout(self.trainMapCard)
-        self.trainMapCardLayout.setSpacing(12)
+        self.trainMapCardLayout.setSpacing(4)
         self.trainMapCardLayout.setObjectName(u"trainMapCardLayout")
+        self.trainMapCardLayout.setContentsMargins(8, 8, 8, 8)
         self.trainMapCardTitle = QLabel(self.trainMapCard)
         self.trainMapCardTitle.setObjectName(u"trainMapCardTitle")
 
@@ -520,8 +623,9 @@ class Ui_MainWindow(object):
         self.trainEtaCard = QFrame(self.trainDashboard)
         self.trainEtaCard.setObjectName(u"trainEtaCard")
         self.trainEtaCardLayout = QVBoxLayout(self.trainEtaCard)
-        self.trainEtaCardLayout.setSpacing(12)
+        self.trainEtaCardLayout.setSpacing(4)
         self.trainEtaCardLayout.setObjectName(u"trainEtaCardLayout")
+        self.trainEtaCardLayout.setContentsMargins(8, 8, 8, 8)
         self.trainEtaCardTitle = QLabel(self.trainEtaCard)
         self.trainEtaCardTitle.setObjectName(u"trainEtaCardTitle")
 
@@ -660,25 +764,27 @@ class Ui_MainWindow(object):
         self.trainConfigTabLayout.addWidget(self.trainConfigPreview)
 
         self.trainDashboardTabs.addTab(self.trainConfigTab, "")
-
-        self.trainDashboardLayout.addWidget(self.trainDashboardTabs)
-
-        self.trainConsoleGroup = QGroupBox(self.trainDashboard)
+        self.trainConsoleTab = QWidget()
+        self.trainConsoleTab.setObjectName(u"trainConsoleTab")
+        self.trainConsoleTabLayout = QVBoxLayout(self.trainConsoleTab)
+        self.trainConsoleTabLayout.setObjectName(u"trainConsoleTabLayout")
+        self.trainConsoleGroup = QGroupBox(self.trainConsoleTab)
         self.trainConsoleGroup.setObjectName(u"trainConsoleGroup")
-        self.trainConsoleGroup.setMaximumSize(QSize(16777215, 200))
         self.trainConsoleGroupLayout = QVBoxLayout(self.trainConsoleGroup)
         self.trainConsoleGroupLayout.setSpacing(12)
         self.trainConsoleGroupLayout.setObjectName(u"trainConsoleGroupLayout")
         self.trainConsoleEdit = QPlainTextEdit(self.trainConsoleGroup)
         self.trainConsoleEdit.setObjectName(u"trainConsoleEdit")
         self.trainConsoleEdit.setReadOnly(True)
-        self.trainConsoleEdit.setMinimumSize(QSize(0, 115))
-        self.trainConsoleEdit.setMaximumSize(QSize(16777215, 165))
 
         self.trainConsoleGroupLayout.addWidget(self.trainConsoleEdit)
 
 
-        self.trainDashboardLayout.addWidget(self.trainConsoleGroup)
+        self.trainConsoleTabLayout.addWidget(self.trainConsoleGroup)
+
+        self.trainDashboardTabs.addTab(self.trainConsoleTab, "")
+
+        self.trainDashboardLayout.addWidget(self.trainDashboardTabs)
 
         self.trainSplitter.addWidget(self.trainDashboard)
 
@@ -696,13 +802,14 @@ class Ui_MainWindow(object):
         self.evalSettingsScroll = QScrollArea(self.evalSplitter)
         self.evalSettingsScroll.setObjectName(u"evalSettingsScroll")
         self.evalSettingsScroll.setWidgetResizable(True)
-        self.evalSettingsScroll.setMinimumSize(QSize(325, 0))
-        self.evalSettingsScroll.setMaximumSize(QSize(380, 16777215))
+        self.evalSettingsScroll.setMinimumSize(QSize(280, 0))
+        self.evalSettingsScroll.setMaximumSize(QSize(330, 16777215))
         self.evalSettings = QWidget()
         self.evalSettings.setObjectName(u"evalSettings")
         self.evalSettingsLayout = QVBoxLayout(self.evalSettings)
-        self.evalSettingsLayout.setSpacing(12)
+        self.evalSettingsLayout.setSpacing(6)
         self.evalSettingsLayout.setObjectName(u"evalSettingsLayout")
+        self.evalSettingsLayout.setContentsMargins(4, -1, 4, -1)
         self.evalModelGroup = QGroupBox(self.evalSettings)
         self.evalModelGroup.setObjectName(u"evalModelGroup")
         self.evalModelGroupLayout = QVBoxLayout(self.evalModelGroup)
@@ -720,7 +827,7 @@ class Ui_MainWindow(object):
         self.evalModelGroupLayout.addWidget(self.evalBrowseWeightsButton)
 
         self.evalModelForm = QFormLayout()
-        self.evalModelForm.setSpacing(12)
+        self.evalModelForm.setSpacing(6)
         self.evalModelForm.setObjectName(u"evalModelForm")
         self.evalBackboneComboLabel = QLabel(self.evalModelGroup)
         self.evalBackboneComboLabel.setObjectName(u"evalBackboneComboLabel")
@@ -760,7 +867,7 @@ class Ui_MainWindow(object):
         self.evalParametersGroupLayout.setSpacing(12)
         self.evalParametersGroupLayout.setObjectName(u"evalParametersGroupLayout")
         self.evalParametersForm = QFormLayout()
-        self.evalParametersForm.setSpacing(12)
+        self.evalParametersForm.setSpacing(6)
         self.evalParametersForm.setObjectName(u"evalParametersForm")
         self.evalSplitComboLabel = QLabel(self.evalParametersGroup)
         self.evalSplitComboLabel.setObjectName(u"evalSplitComboLabel")
@@ -888,15 +995,16 @@ class Ui_MainWindow(object):
 
         self.evalOutputGroupLayout.addWidget(self.evalRunNameEdit)
 
-        self.evalRunsEdit = QLineEdit(self.evalOutputGroup)
-        self.evalRunsEdit.setObjectName(u"evalRunsEdit")
+        self.evalOutputRootEdit = QLineEdit(self.evalOutputGroup)
+        self.evalOutputRootEdit.setObjectName(u"evalOutputRootEdit")
 
-        self.evalOutputGroupLayout.addWidget(self.evalRunsEdit)
+        self.evalOutputGroupLayout.addWidget(self.evalOutputRootEdit)
 
-        self.evalLogsEdit = QLineEdit(self.evalOutputGroup)
-        self.evalLogsEdit.setObjectName(u"evalLogsEdit")
+        self.evalOutputHint = QLabel(self.evalOutputGroup)
+        self.evalOutputHint.setObjectName(u"evalOutputHint")
+        self.evalOutputHint.setWordWrap(True)
 
-        self.evalOutputGroupLayout.addWidget(self.evalLogsEdit)
+        self.evalOutputGroupLayout.addWidget(self.evalOutputHint)
 
         self.evalOutputBrowseButton = QPushButton(self.evalOutputGroup)
         self.evalOutputBrowseButton.setObjectName(u"evalOutputBrowseButton")
@@ -922,7 +1030,7 @@ class Ui_MainWindow(object):
         self.evalDashboard = QWidget(self.evalSplitter)
         self.evalDashboard.setObjectName(u"evalDashboard")
         self.evalDashboardLayout = QVBoxLayout(self.evalDashboard)
-        self.evalDashboardLayout.setSpacing(12)
+        self.evalDashboardLayout.setSpacing(8)
         self.evalDashboardLayout.setObjectName(u"evalDashboardLayout")
         self.evalDashboardLayout.setContentsMargins(0, 0, 0, 0)
         self.evalActionsLayout = QHBoxLayout()
@@ -949,8 +1057,9 @@ class Ui_MainWindow(object):
         self.evalMapCard = QFrame(self.evalDashboard)
         self.evalMapCard.setObjectName(u"evalMapCard")
         self.evalMapCardLayout = QVBoxLayout(self.evalMapCard)
-        self.evalMapCardLayout.setSpacing(12)
+        self.evalMapCardLayout.setSpacing(4)
         self.evalMapCardLayout.setObjectName(u"evalMapCardLayout")
+        self.evalMapCardLayout.setContentsMargins(8, 8, 8, 8)
         self.evalMapCardTitle = QLabel(self.evalMapCard)
         self.evalMapCardTitle.setObjectName(u"evalMapCardTitle")
 
@@ -967,8 +1076,9 @@ class Ui_MainWindow(object):
         self.evalPrecisionCard = QFrame(self.evalDashboard)
         self.evalPrecisionCard.setObjectName(u"evalPrecisionCard")
         self.evalPrecisionCardLayout = QVBoxLayout(self.evalPrecisionCard)
-        self.evalPrecisionCardLayout.setSpacing(12)
+        self.evalPrecisionCardLayout.setSpacing(4)
         self.evalPrecisionCardLayout.setObjectName(u"evalPrecisionCardLayout")
+        self.evalPrecisionCardLayout.setContentsMargins(8, 8, 8, 8)
         self.evalPrecisionCardTitle = QLabel(self.evalPrecisionCard)
         self.evalPrecisionCardTitle.setObjectName(u"evalPrecisionCardTitle")
 
@@ -985,8 +1095,9 @@ class Ui_MainWindow(object):
         self.evalRecallCard = QFrame(self.evalDashboard)
         self.evalRecallCard.setObjectName(u"evalRecallCard")
         self.evalRecallCardLayout = QVBoxLayout(self.evalRecallCard)
-        self.evalRecallCardLayout.setSpacing(12)
+        self.evalRecallCardLayout.setSpacing(4)
         self.evalRecallCardLayout.setObjectName(u"evalRecallCardLayout")
+        self.evalRecallCardLayout.setContentsMargins(8, 8, 8, 8)
         self.evalRecallCardTitle = QLabel(self.evalRecallCard)
         self.evalRecallCardTitle.setObjectName(u"evalRecallCardTitle")
 
@@ -1003,8 +1114,9 @@ class Ui_MainWindow(object):
         self.evalF1Card = QFrame(self.evalDashboard)
         self.evalF1Card.setObjectName(u"evalF1Card")
         self.evalF1CardLayout = QVBoxLayout(self.evalF1Card)
-        self.evalF1CardLayout.setSpacing(12)
+        self.evalF1CardLayout.setSpacing(4)
         self.evalF1CardLayout.setObjectName(u"evalF1CardLayout")
+        self.evalF1CardLayout.setContentsMargins(8, 8, 8, 8)
         self.evalF1CardTitle = QLabel(self.evalF1Card)
         self.evalF1CardTitle.setObjectName(u"evalF1CardTitle")
 
@@ -1029,46 +1141,24 @@ class Ui_MainWindow(object):
 
         self.evalDashboardTabs = QTabWidget(self.evalDashboard)
         self.evalDashboardTabs.setObjectName(u"evalDashboardTabs")
-        self.evalPerformanceTab = QWidget()
-        self.evalPerformanceTab.setObjectName(u"evalPerformanceTab")
-        self.evalPerformanceTabLayout = QVBoxLayout(self.evalPerformanceTab)
-        self.evalPerformanceTabLayout.setSpacing(12)
-        self.evalPerformanceTabLayout.setObjectName(u"evalPerformanceTabLayout")
-        self.evalPerformanceTable = QTableWidget(self.evalPerformanceTab)
-        if (self.evalPerformanceTable.columnCount() < 8):
-            self.evalPerformanceTable.setColumnCount(8)
-        __qtablewidgetitem9 = QTableWidgetItem()
-        self.evalPerformanceTable.setHorizontalHeaderItem(0, __qtablewidgetitem9)
-        __qtablewidgetitem10 = QTableWidgetItem()
-        self.evalPerformanceTable.setHorizontalHeaderItem(1, __qtablewidgetitem10)
-        __qtablewidgetitem11 = QTableWidgetItem()
-        self.evalPerformanceTable.setHorizontalHeaderItem(2, __qtablewidgetitem11)
-        __qtablewidgetitem12 = QTableWidgetItem()
-        self.evalPerformanceTable.setHorizontalHeaderItem(3, __qtablewidgetitem12)
-        __qtablewidgetitem13 = QTableWidgetItem()
-        self.evalPerformanceTable.setHorizontalHeaderItem(4, __qtablewidgetitem13)
-        __qtablewidgetitem14 = QTableWidgetItem()
-        self.evalPerformanceTable.setHorizontalHeaderItem(5, __qtablewidgetitem14)
-        __qtablewidgetitem15 = QTableWidgetItem()
-        self.evalPerformanceTable.setHorizontalHeaderItem(6, __qtablewidgetitem15)
-        __qtablewidgetitem16 = QTableWidgetItem()
-        self.evalPerformanceTable.setHorizontalHeaderItem(7, __qtablewidgetitem16)
-        self.evalPerformanceTable.setObjectName(u"evalPerformanceTable")
-        self.evalPerformanceTable.setAlternatingRowColors(True)
-        self.evalPerformanceTable.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.evalPerformanceTable.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.evalPerformanceTable.setRowCount(0)
-        self.evalPerformanceTable.setColumnCount(8)
-        self.evalPerformanceTable.horizontalHeader().setStretchLastSection(True)
-        self.evalPerformanceTable.verticalHeader().setVisible(False)
-
-        self.evalPerformanceTabLayout.addWidget(self.evalPerformanceTable)
-
-        self.evalDashboardTabs.addTab(self.evalPerformanceTab, "")
-        self.evalCurvesTab = QWidget()
+        self.evalOverviewTab = QWidget()
+        self.evalOverviewTab.setObjectName(u"evalOverviewTab")
+        self.evalOverviewLayout = QVBoxLayout(self.evalOverviewTab)
+        self.evalOverviewLayout.setObjectName(u"evalOverviewLayout")
+        self.evalOverviewLayout.setContentsMargins(6, 6, 6, 6)
+        self.evalOverviewSplitter = QSplitter(self.evalOverviewTab)
+        self.evalOverviewSplitter.setObjectName(u"evalOverviewSplitter")
+        self.evalOverviewSplitter.setOrientation(Qt.Orientation.Vertical)
+        self.evalOverviewSplitter.setChildrenCollapsible(False)
+        self.evalChartsPanel = QWidget(self.evalOverviewSplitter)
+        self.evalChartsPanel.setObjectName(u"evalChartsPanel")
+        self.evalChartsLayout = QHBoxLayout(self.evalChartsPanel)
+        self.evalChartsLayout.setObjectName(u"evalChartsLayout")
+        self.evalChartsLayout.setContentsMargins(0, 0, 0, 0)
+        self.evalCurvesTab = QGroupBox(self.evalChartsPanel)
         self.evalCurvesTab.setObjectName(u"evalCurvesTab")
         self.evalCurvesTabLayout = QVBoxLayout(self.evalCurvesTab)
-        self.evalCurvesTabLayout.setSpacing(12)
+        self.evalCurvesTabLayout.setSpacing(6)
         self.evalCurvesTabLayout.setObjectName(u"evalCurvesTabLayout")
         self.evalCurveSelectorLayout = QHBoxLayout()
         self.evalCurveSelectorLayout.setSpacing(12)
@@ -1120,11 +1210,14 @@ class Ui_MainWindow(object):
 
         self.evalCurvesTabLayout.addWidget(self.evalCurveCanvas)
 
-        self.evalDashboardTabs.addTab(self.evalCurvesTab, "")
-        self.evalConfusionTab = QWidget()
+        self.evalCurvesTabLayout.setStretch(1, 1)
+
+        self.evalChartsLayout.addWidget(self.evalCurvesTab)
+
+        self.evalConfusionTab = QGroupBox(self.evalChartsPanel)
         self.evalConfusionTab.setObjectName(u"evalConfusionTab")
         self.evalConfusionTabLayout = QVBoxLayout(self.evalConfusionTab)
-        self.evalConfusionTabLayout.setSpacing(12)
+        self.evalConfusionTabLayout.setSpacing(6)
         self.evalConfusionTabLayout.setObjectName(u"evalConfusionTabLayout")
         self.evalNormalizeMatrixCheck = QCheckBox(self.evalConfusionTab)
         self.evalNormalizeMatrixCheck.setObjectName(u"evalNormalizeMatrixCheck")
@@ -1161,7 +1254,53 @@ class Ui_MainWindow(object):
 
         self.evalConfusionTabLayout.addWidget(self.evalConfusionCanvas)
 
-        self.evalDashboardTabs.addTab(self.evalConfusionTab, "")
+        self.evalConfusionTabLayout.setStretch(1, 1)
+
+        self.evalChartsLayout.addWidget(self.evalConfusionTab)
+
+        self.evalChartsLayout.setStretch(0, 1)
+        self.evalChartsLayout.setStretch(1, 1)
+        self.evalOverviewSplitter.addWidget(self.evalChartsPanel)
+        self.evalPerformanceTab = QGroupBox(self.evalOverviewSplitter)
+        self.evalPerformanceTab.setObjectName(u"evalPerformanceTab")
+        self.evalPerformanceTabLayout = QVBoxLayout(self.evalPerformanceTab)
+        self.evalPerformanceTabLayout.setSpacing(6)
+        self.evalPerformanceTabLayout.setObjectName(u"evalPerformanceTabLayout")
+        self.evalPerformanceTable = QTableWidget(self.evalPerformanceTab)
+        if (self.evalPerformanceTable.columnCount() < 8):
+            self.evalPerformanceTable.setColumnCount(8)
+        __qtablewidgetitem9 = QTableWidgetItem()
+        self.evalPerformanceTable.setHorizontalHeaderItem(0, __qtablewidgetitem9)
+        __qtablewidgetitem10 = QTableWidgetItem()
+        self.evalPerformanceTable.setHorizontalHeaderItem(1, __qtablewidgetitem10)
+        __qtablewidgetitem11 = QTableWidgetItem()
+        self.evalPerformanceTable.setHorizontalHeaderItem(2, __qtablewidgetitem11)
+        __qtablewidgetitem12 = QTableWidgetItem()
+        self.evalPerformanceTable.setHorizontalHeaderItem(3, __qtablewidgetitem12)
+        __qtablewidgetitem13 = QTableWidgetItem()
+        self.evalPerformanceTable.setHorizontalHeaderItem(4, __qtablewidgetitem13)
+        __qtablewidgetitem14 = QTableWidgetItem()
+        self.evalPerformanceTable.setHorizontalHeaderItem(5, __qtablewidgetitem14)
+        __qtablewidgetitem15 = QTableWidgetItem()
+        self.evalPerformanceTable.setHorizontalHeaderItem(6, __qtablewidgetitem15)
+        __qtablewidgetitem16 = QTableWidgetItem()
+        self.evalPerformanceTable.setHorizontalHeaderItem(7, __qtablewidgetitem16)
+        self.evalPerformanceTable.setObjectName(u"evalPerformanceTable")
+        self.evalPerformanceTable.setAlternatingRowColors(True)
+        self.evalPerformanceTable.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.evalPerformanceTable.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.evalPerformanceTable.setRowCount(0)
+        self.evalPerformanceTable.setColumnCount(8)
+        self.evalPerformanceTable.horizontalHeader().setStretchLastSection(False)
+        self.evalPerformanceTable.verticalHeader().setVisible(False)
+
+        self.evalPerformanceTabLayout.addWidget(self.evalPerformanceTable)
+
+        self.evalOverviewSplitter.addWidget(self.evalPerformanceTab)
+
+        self.evalOverviewLayout.addWidget(self.evalOverviewSplitter)
+
+        self.evalDashboardTabs.addTab(self.evalOverviewTab, "")
         self.evalConfigTab = QWidget()
         self.evalConfigTab.setObjectName(u"evalConfigTab")
         self.evalConfigTabLayout = QVBoxLayout(self.evalConfigTab)
@@ -1174,26 +1313,29 @@ class Ui_MainWindow(object):
         self.evalConfigTabLayout.addWidget(self.evalConfigPreview)
 
         self.evalDashboardTabs.addTab(self.evalConfigTab, "")
-
-        self.evalDashboardLayout.addWidget(self.evalDashboardTabs)
-
-        self.evalConsoleGroup = QGroupBox(self.evalDashboard)
+        self.evalConsoleTab = QWidget()
+        self.evalConsoleTab.setObjectName(u"evalConsoleTab")
+        self.evalConsoleTabLayout = QVBoxLayout(self.evalConsoleTab)
+        self.evalConsoleTabLayout.setObjectName(u"evalConsoleTabLayout")
+        self.evalConsoleGroup = QGroupBox(self.evalConsoleTab)
         self.evalConsoleGroup.setObjectName(u"evalConsoleGroup")
-        self.evalConsoleGroup.setMaximumSize(QSize(16777215, 200))
         self.evalConsoleGroupLayout = QVBoxLayout(self.evalConsoleGroup)
         self.evalConsoleGroupLayout.setSpacing(12)
         self.evalConsoleGroupLayout.setObjectName(u"evalConsoleGroupLayout")
         self.evalConsoleEdit = QPlainTextEdit(self.evalConsoleGroup)
         self.evalConsoleEdit.setObjectName(u"evalConsoleEdit")
         self.evalConsoleEdit.setReadOnly(True)
-        self.evalConsoleEdit.setMinimumSize(QSize(0, 115))
-        self.evalConsoleEdit.setMaximumSize(QSize(16777215, 165))
 
         self.evalConsoleGroupLayout.addWidget(self.evalConsoleEdit)
 
 
-        self.evalDashboardLayout.addWidget(self.evalConsoleGroup)
+        self.evalConsoleTabLayout.addWidget(self.evalConsoleGroup)
 
+        self.evalDashboardTabs.addTab(self.evalConsoleTab, "")
+
+        self.evalDashboardLayout.addWidget(self.evalDashboardTabs)
+
+        self.evalDashboardLayout.setStretch(3, 1)
         self.evalSplitter.addWidget(self.evalDashboard)
 
         self.evalTabLayout.addWidget(self.evalSplitter)
@@ -1210,13 +1352,14 @@ class Ui_MainWindow(object):
         self.predictSettingsScroll = QScrollArea(self.predictSplitter)
         self.predictSettingsScroll.setObjectName(u"predictSettingsScroll")
         self.predictSettingsScroll.setWidgetResizable(True)
-        self.predictSettingsScroll.setMinimumSize(QSize(325, 0))
-        self.predictSettingsScroll.setMaximumSize(QSize(380, 16777215))
+        self.predictSettingsScroll.setMinimumSize(QSize(280, 0))
+        self.predictSettingsScroll.setMaximumSize(QSize(330, 16777215))
         self.predictSettings = QWidget()
         self.predictSettings.setObjectName(u"predictSettings")
         self.predictSettingsLayout = QVBoxLayout(self.predictSettings)
-        self.predictSettingsLayout.setSpacing(12)
+        self.predictSettingsLayout.setSpacing(6)
         self.predictSettingsLayout.setObjectName(u"predictSettingsLayout")
+        self.predictSettingsLayout.setContentsMargins(4, -1, 4, -1)
         self.predictModelGroup = QGroupBox(self.predictSettings)
         self.predictModelGroup.setObjectName(u"predictModelGroup")
         self.predictModelGroupLayout = QVBoxLayout(self.predictModelGroup)
@@ -1234,7 +1377,7 @@ class Ui_MainWindow(object):
         self.predictModelGroupLayout.addWidget(self.predictBrowseWeightsButton)
 
         self.predictParametersForm = QFormLayout()
-        self.predictParametersForm.setSpacing(12)
+        self.predictParametersForm.setSpacing(6)
         self.predictParametersForm.setObjectName(u"predictParametersForm")
         self.predictBackboneComboLabel = QLabel(self.predictModelGroup)
         self.predictBackboneComboLabel.setObjectName(u"predictBackboneComboLabel")
@@ -1363,6 +1506,31 @@ class Ui_MainWindow(object):
 
         self.predictSettingsLayout.addWidget(self.predictFilesGroup)
 
+        self.predictOutputGroup = QGroupBox(self.predictSettings)
+        self.predictOutputGroup.setObjectName(u"predictOutputGroup")
+        self.predictOutputGroupLayout = QVBoxLayout(self.predictOutputGroup)
+        self.predictOutputGroupLayout.setSpacing(12)
+        self.predictOutputGroupLayout.setObjectName(u"predictOutputGroupLayout")
+        self.predictOutputRootEdit = QLineEdit(self.predictOutputGroup)
+        self.predictOutputRootEdit.setObjectName(u"predictOutputRootEdit")
+
+        self.predictOutputGroupLayout.addWidget(self.predictOutputRootEdit)
+
+        self.predictOutputHint = QLabel(self.predictOutputGroup)
+        self.predictOutputHint.setObjectName(u"predictOutputHint")
+        self.predictOutputHint.setWordWrap(True)
+
+        self.predictOutputGroupLayout.addWidget(self.predictOutputHint)
+
+        self.predictOutputBrowseButton = QPushButton(self.predictOutputGroup)
+        self.predictOutputBrowseButton.setObjectName(u"predictOutputBrowseButton")
+        self.predictOutputBrowseButton.setMinimumSize(QSize(0, 36))
+
+        self.predictOutputGroupLayout.addWidget(self.predictOutputBrowseButton)
+
+
+        self.predictSettingsLayout.addWidget(self.predictOutputGroup)
+
         self.predictExportButton = QPushButton(self.predictSettings)
         self.predictExportButton.setObjectName(u"predictExportButton")
         self.predictExportButton.setMinimumSize(QSize(0, 36))
@@ -1378,7 +1546,7 @@ class Ui_MainWindow(object):
         self.predictDashboard = QWidget(self.predictSplitter)
         self.predictDashboard.setObjectName(u"predictDashboard")
         self.predictDashboardLayout = QVBoxLayout(self.predictDashboard)
-        self.predictDashboardLayout.setSpacing(12)
+        self.predictDashboardLayout.setSpacing(8)
         self.predictDashboardLayout.setObjectName(u"predictDashboardLayout")
         self.predictDashboardLayout.setContentsMargins(0, 0, 0, 0)
         self.predictActionsLayout = QHBoxLayout()
@@ -1405,8 +1573,9 @@ class Ui_MainWindow(object):
         self.predictProcessedCard = QFrame(self.predictDashboard)
         self.predictProcessedCard.setObjectName(u"predictProcessedCard")
         self.predictProcessedCardLayout = QVBoxLayout(self.predictProcessedCard)
-        self.predictProcessedCardLayout.setSpacing(12)
+        self.predictProcessedCardLayout.setSpacing(4)
         self.predictProcessedCardLayout.setObjectName(u"predictProcessedCardLayout")
+        self.predictProcessedCardLayout.setContentsMargins(8, 8, 8, 8)
         self.predictProcessedCardTitle = QLabel(self.predictProcessedCard)
         self.predictProcessedCardTitle.setObjectName(u"predictProcessedCardTitle")
 
@@ -1423,8 +1592,9 @@ class Ui_MainWindow(object):
         self.predictTotalCard = QFrame(self.predictDashboard)
         self.predictTotalCard.setObjectName(u"predictTotalCard")
         self.predictTotalCardLayout = QVBoxLayout(self.predictTotalCard)
-        self.predictTotalCardLayout.setSpacing(12)
+        self.predictTotalCardLayout.setSpacing(4)
         self.predictTotalCardLayout.setObjectName(u"predictTotalCardLayout")
+        self.predictTotalCardLayout.setContentsMargins(8, 8, 8, 8)
         self.predictTotalCardTitle = QLabel(self.predictTotalCard)
         self.predictTotalCardTitle.setObjectName(u"predictTotalCardTitle")
 
@@ -1441,8 +1611,9 @@ class Ui_MainWindow(object):
         self.predictClassesCard = QFrame(self.predictDashboard)
         self.predictClassesCard.setObjectName(u"predictClassesCard")
         self.predictClassesCardLayout = QVBoxLayout(self.predictClassesCard)
-        self.predictClassesCardLayout.setSpacing(12)
+        self.predictClassesCardLayout.setSpacing(4)
         self.predictClassesCardLayout.setObjectName(u"predictClassesCardLayout")
+        self.predictClassesCardLayout.setContentsMargins(8, 8, 8, 8)
         self.predictClassesCardTitle = QLabel(self.predictClassesCard)
         self.predictClassesCardTitle.setObjectName(u"predictClassesCardTitle")
 
@@ -1459,8 +1630,9 @@ class Ui_MainWindow(object):
         self.predictLatencyCard = QFrame(self.predictDashboard)
         self.predictLatencyCard.setObjectName(u"predictLatencyCard")
         self.predictLatencyCardLayout = QVBoxLayout(self.predictLatencyCard)
-        self.predictLatencyCardLayout.setSpacing(12)
+        self.predictLatencyCardLayout.setSpacing(4)
         self.predictLatencyCardLayout.setObjectName(u"predictLatencyCardLayout")
+        self.predictLatencyCardLayout.setContentsMargins(8, 8, 8, 8)
         self.predictLatencyCardTitle = QLabel(self.predictLatencyCard)
         self.predictLatencyCardTitle.setObjectName(u"predictLatencyCardTitle")
 
@@ -1483,57 +1655,62 @@ class Ui_MainWindow(object):
 
         self.predictDashboardLayout.addWidget(self.predictProgressBar)
 
+        self.predictResultsTabs = QTabWidget(self.predictDashboard)
+        self.predictResultsTabs.setObjectName(u"predictResultsTabs")
+        self.predictPreviewTab = QWidget()
+        self.predictPreviewTab.setObjectName(u"predictPreviewTab")
+        self.predictPreviewLayout = QVBoxLayout(self.predictPreviewTab)
+        self.predictPreviewLayout.setObjectName(u"predictPreviewLayout")
         self.predictViewerToolbar = QHBoxLayout()
         self.predictViewerToolbar.setSpacing(12)
         self.predictViewerToolbar.setObjectName(u"predictViewerToolbar")
-        self.predictPreviousButton = QPushButton(self.predictDashboard)
+        self.predictPreviousButton = QPushButton(self.predictPreviewTab)
         self.predictPreviousButton.setObjectName(u"predictPreviousButton")
         self.predictPreviousButton.setMinimumSize(QSize(0, 36))
 
         self.predictViewerToolbar.addWidget(self.predictPreviousButton)
 
-        self.predictCurrentFileLabel = QLabel(self.predictDashboard)
+        self.predictCurrentFileLabel = QLabel(self.predictPreviewTab)
         self.predictCurrentFileLabel.setObjectName(u"predictCurrentFileLabel")
 
         self.predictViewerToolbar.addWidget(self.predictCurrentFileLabel)
 
-        self.predictPositionLabel = QLabel(self.predictDashboard)
+        self.predictPositionLabel = QLabel(self.predictPreviewTab)
         self.predictPositionLabel.setObjectName(u"predictPositionLabel")
 
         self.predictViewerToolbar.addWidget(self.predictPositionLabel)
 
-        self.predictNextButton = QPushButton(self.predictDashboard)
+        self.predictNextButton = QPushButton(self.predictPreviewTab)
         self.predictNextButton.setObjectName(u"predictNextButton")
         self.predictNextButton.setMinimumSize(QSize(0, 36))
 
         self.predictViewerToolbar.addWidget(self.predictNextButton)
 
-        self.predictViewModeCombo = QComboBox(self.predictDashboard)
+        self.predictViewModeCombo = QComboBox(self.predictPreviewTab)
         self.predictViewModeCombo.addItem("")
         self.predictViewModeCombo.addItem("")
         self.predictViewModeCombo.setObjectName(u"predictViewModeCombo")
 
         self.predictViewerToolbar.addWidget(self.predictViewModeCombo)
 
-        self.predictFitButton = QPushButton(self.predictDashboard)
+        self.predictFitButton = QPushButton(self.predictPreviewTab)
         self.predictFitButton.setObjectName(u"predictFitButton")
         self.predictFitButton.setMinimumSize(QSize(0, 36))
 
         self.predictViewerToolbar.addWidget(self.predictFitButton)
 
 
-        self.predictDashboardLayout.addLayout(self.predictViewerToolbar)
+        self.predictPreviewLayout.addLayout(self.predictViewerToolbar)
 
-        self.predictImageViewer = QLabel(self.predictDashboard)
+        self.predictImageViewer = QLabel(self.predictPreviewTab)
         self.predictImageViewer.setObjectName(u"predictImageViewer")
         self.predictImageViewer.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.predictImageViewer.setMinimumSize(QSize(0, 260))
+        self.predictImageViewer.setMinimumSize(QSize(0, 120))
 
-        self.predictDashboardLayout.addWidget(self.predictImageViewer)
+        self.predictPreviewLayout.addWidget(self.predictImageViewer)
 
-        self.predictResultsTabs = QTabWidget(self.predictDashboard)
-        self.predictResultsTabs.setObjectName(u"predictResultsTabs")
-        self.predictResultsTabs.setMaximumSize(QSize(16777215, 230))
+        self.predictPreviewLayout.setStretch(1, 1)
+        self.predictResultsTabs.addTab(self.predictPreviewTab, "")
         self.predictImageResultsTab = QWidget()
         self.predictImageResultsTab.setObjectName(u"predictImageResultsTab")
         self.predictImageResultsTabLayout = QVBoxLayout(self.predictImageResultsTab)
@@ -1621,6 +1798,7 @@ class Ui_MainWindow(object):
 
         self.predictDashboardLayout.addWidget(self.predictResultsTabs)
 
+        self.predictDashboardLayout.setStretch(3, 1)
         self.predictSplitter.addWidget(self.predictDashboard)
 
         self.predictTabLayout.addWidget(self.predictSplitter)
@@ -1629,6 +1807,7 @@ class Ui_MainWindow(object):
 
         self.mainLayout.addWidget(self.workflowTabs)
 
+        self.mainLayout.setStretch(2, 1)
         MainWindow.setCentralWidget(self.centralWidget)
         self.statusBar = QStatusBar(MainWindow)
         self.statusBar.setObjectName(u"statusBar")
@@ -1637,6 +1816,7 @@ class Ui_MainWindow(object):
         self.retranslateUi(MainWindow)
 
         self.workflowTabs.setCurrentIndex(0)
+        self.predictResultsTabs.setCurrentIndex(0)
 
 
         QMetaObject.connectSlotsByName(MainWindow)
@@ -1644,116 +1824,143 @@ class Ui_MainWindow(object):
 
     def retranslateUi(self, MainWindow):
         MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"RT-DETR Studio", None))
-        MainWindow.setStyleSheet(QCoreApplication.translate("MainWindow", u"QWidget { font-family: \"Segoe UI\", \"Malgun Gothic\"; font-size: 12px; color: #d7dedb; background-color: #111514; }\n"
-"QMainWindow, QWidget#centralWidget { background-color: #0b0e0d; }\n"
+        MainWindow.setStyleSheet(QCoreApplication.translate("MainWindow", u"QWidget { font-family: \"Segoe UI\", \"Malgun Gothic\"; font-size: 13px; color: #d9dbe0; background-color: #151619; }\n"
+"QMainWindow, QWidget#centralWidget { background-color: #0d0e10; }\n"
 "QLabel { background: transparent; }\n"
-"QLabel#appTitle { font-size: 24px; font-weight: 700; color: #effaf3; }\n"
-"QLabel#subtitleLabel { color: #77887e; font-size: 11px; }\n"
+"QLabel#appTitle { font-size: 20px; font-weight: 700; color: #f0f1f4; }\n"
+"QLabel#subtitleLabel { color: #9296a0; font-size: 11px; }\n"
 "QLabel#globalStatusLabel { color: #65d99b; }\n"
-"QGroupBox { background: #151a17; border: 1px solid #29342d; border-radius: 7px; margin-top: 16px; padding: 14px 5px 5px; font-weight: 600; }\n"
-"QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 6px; color: #aebeb4; }\n"
-"QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox { background: #0e1310; border: 1px solid #344139; border-radius: 5px; padding: 6px; min-height: 18px; selection-background-color: #246644; selection-color: #ffffff; }\n"
+"QGroupBox { background: #191a1e; border: 1px solid #303238; border-radius: 7px; margin-top: 16px; padding: 10px 3px 3px; font-weight: 600; }\n"
+"QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 6px; color: #aeb2bd; }\n"
+"QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox { background: #101114; border: 1px solid #36383f; border-radius: 5px; padding: 4px 6px; min-height: 18px; selection-background-color: #246644; selection-color: #ffffff; }\n"
 "QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus { border-color: #58c78c; }\n"
-"QLineEdit:disabled, QComboBox:disabled, QSpinB"
-                        "ox:disabled, QDoubleSpinBox:disabled { color: #637369; border-color: #27312b; background: #171d19; }\n"
+"QLineEdit:disabled, QComboBox:disabled, QS"
+                        "pinBox:disabled, QDoubleSpinBox:disabled { color: #757985; border-color: #2c2e34; background: #18191d; }\n"
 "QComboBox::drop-down { border: none; width: 22px; }\n"
-"QComboBox QAbstractItemView { background: #1a231d; color: #e0ebe3; border: 1px solid #3c5043; selection-background-color: #254c36; selection-color: #ffffff; padding: 4px; }\n"
-"QPushButton { background: #202a23; color: #d7e6dc; border: 1px solid #35443a; border-radius: 5px; padding: 7px 12px; font-weight: 500; }\n"
-"QPushButton:hover { background: #2a3b30; border-color: #57866a; }\n"
-"QPushButton:pressed { background: #172d20; }\n"
+"QComboBox QAbstractItemView { background: #202126; color: #e0e2e8; border: 1px solid #444751; selection-background-color: #254c36; selection-color: #ffffff; padding: 4px; }\n"
+"QPushButton { background: #24262b; color: #d9dbe0; border: 1px solid #3a3d45; border-radius: 5px; padding: 7px 12px; font-weight: 500; }\n"
+"QPushButton:hover { background: #30333a; border-color: #656a77; }\n"
+"QPushButton:pressed { background: #1a1c21; }\n"
 "QPushButton:focus { border-color: #6ddd9e; }\n"
-"QPushButton:disabled { color: #58695e; background: #181f1b; border-color: #29332d; }\n"
+"QPushButton:disabled { color: #777c88; background: #202126; border-color: #303238; }\n"
 "QPushButton#trainRunButton, QPushButton#evalRunButton, QPushButton#predictRunButton { background: #58cf8e; color: #091b10; border: 1px solid #58cf8e; font-weight: 700; }\n"
-"QPushButton#trainRunButton:hover, QPushButton#evalRunButton:hover, QPushButton#predictRunButton:hover { background:"
-                        " #7bdfa6; border-color: #7bdfa6; }\n"
+"QPushButton#trainRunButton:hover, QPushButton#evalRunButton:hover, QPushButton#predictRunButton:hover { backgro"
+                        "und: #7bdfa6; border-color: #7bdfa6; }\n"
 "QPushButton#trainRunButton:pressed, QPushButton#evalRunButton:pressed, QPushButton#predictRunButton:pressed { background: #37ac6c; }\n"
-"QPushButton#trainRunButton:disabled, QPushButton#evalRunButton:disabled, QPushButton#predictRunButton:disabled { background: #253d2e; color: #688673; border-color: #304d3b; }\n"
-"QTabWidget::pane { border: 1px solid #29352d; background: #111514; border-radius: 6px; }\n"
-"QTabBar::tab { background: #0b0e0d; color: #83968a; padding: 11px 22px; border-bottom: 2px solid transparent; }\n"
-"QTabBar::tab:hover { background: #18231b; color: #dcece2; }\n"
-"QTabBar::tab:selected { background: #16251c; color: #7de2a8; border-bottom: 2px solid #58cf8e; font-weight: 600; }\n"
-"QTableWidget, QListWidget { background: #101612; border: 1px solid #2a382f; border-radius: 4px; alternate-background-color: #171f1a; gridline-color: #26332b; selection-background-color: #244b33; selection-color: #f0faf3; }\n"
-"QTableWidget::item, QListWidget::item { padding: 5p"
-                        "x; }\n"
-"QHeaderView::section { background: #1b261f; color: #a7beaf; border: none; border-bottom: 1px solid #354b3d; padding: 8px; font-weight: 600; }\n"
-"QTableCornerButton::section { background: #1b261f; border: none; }\n"
+"QPushButton#trainRunButton:disabled, QPushButton#evalRunButton:disabled, QPushButton#predictRunButton:disabled { background: #24272b; color: #858a94; border-color: #383c43; }\n"
+"QTabWidget::pane { border: 1px solid #303238; background: #151619; border-radius: 6px; }\n"
+"QTabBar::tab { background: #0d0e10; color: #a0a4af; padding: 8px 18px; border-bottom: 2px solid transparent; }\n"
+"QTabBar::tab:hover { background: #222429; color: #e6e8ed; }\n"
+"QTabBar::tab:selected { background: #202226; color: #7de2a8; border-bottom: 2px solid #58cf8e; font-weight: 600; }\n"
+"QTableWidget, QListWidget { background: #131417; border: 1px solid #303238; border-radius: 4px; alternate-background-color: #1d1f24; gridline-color: #303238; selection-background-color: #244b39; selection-color: #f0faf3; }\n"
+"QTableWidget::item, QListWidget::item { padding:"
+                        " 5px; }\n"
+"QHeaderView::section { background: #24262c; color: #b5b9c3; border: none; border-bottom: 1px solid #363942; padding: 8px; font-weight: 600; }\n"
+"QTableCornerButton::section { background: #24262c; border: none; }\n"
 "QScrollArea { border: none; background: transparent; }\n"
-"QPlainTextEdit { background: #090e0b; color: #b7cbbb; border: 1px solid #27372c; border-radius: 5px; font-family: Consolas, monospace; padding: 8px; selection-background-color: #28563a; }\n"
-"QProgressBar { background: #202d24; color: #e6f7ec; border: 1px solid #304337; border-radius: 4px; min-height: 18px; text-align: center; }\n"
-"QProgressBar::chunk { background: #31764d; border-radius: 3px; }\n"
+"QPlainTextEdit { background: #0d0e10; color: #c2c5ce; border: 1px solid #303238; border-radius: 5px; font-family: Consolas, monospace; padding: 8px; selection-background-color: #28563a; }\n"
+"QProgressBar { background: #202227; color: #eef0f4; border: 1px solid #383b44; border-radius: 4px; min-height: 18px; text-align: center; }\n"
+"QProgressBar::chunk { background: #317453; border-radius: 3px; }\n"
 "QCheckBox { background: transparent; spacing: 7px; }\n"
-"QCheckBox::indicator { width: 14px; height: 14px; border: 1px solid #55705d; border-radius: 3px; background: #111a14; }\n"
+"QCheckBox::indicator { width: 14px; height: 14px; border: 1px solid #616672; border-radius: 3px; background: #141519; }\n"
 "QCheckBox::indicator:checked { background: #58cf8e; border: 3px solid #204e32; }\n"
-"QCheckBox::indicator:disabled { background: #26332b; border-color: #3a"
-                        "4940; }\n"
-"QSplitter::handle { background: #243129; width: 3px; }\n"
-"QScrollBar:vertical { background: #111713; width: 10px; margin: 0; }\n"
-"QScrollBar:horizontal { background: #111713; height: 10px; margin: 0; }\n"
-"QScrollBar::handle { background: #3a5142; border-radius: 4px; min-height: 25px; min-width: 25px; }\n"
-"QScrollBar::handle:hover { background: #577961; }\n"
+"QCheckBox::indicator:disabled { background: #303238; border-color: "
+                        "#474b55; }\n"
+"QSplitter::handle { background: #30333b; width: 3px; }\n"
+"QScrollBar:vertical { background: #151619; width: 10px; margin: 0; }\n"
+"QScrollBar:horizontal { background: #151619; height: 10px; margin: 0; }\n"
+"QScrollBar::handle { background: #444853; border-radius: 4px; min-height: 25px; min-width: 25px; }\n"
+"QScrollBar::handle:hover { background: #737987; }\n"
 "QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }\n"
 "QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }\n"
-"QStatusBar { background: #0b0e0d; color: #82978a; border-top: 1px solid #243028; }\n"
+"QStatusBar { background: #0d0e10; color: #969ba7; border-top: 1px solid #2c2f36; }\n"
 "QStatusBar::item { border: none; }\n"
-"QToolTip { background: #24372a; color: #e5f3e9; border: 1px solid #577961; padding: 6px; }\n"
-"QFrame#trainEpochCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }\n"
-"QLabel#trainEpochCardTitle { color: #8ba292; }\n"
-"QLabel#trainEpochCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }\n"
-"QFrame#trainLossCard { background: #19231c; "
-                        "border: 1px solid #344b3b; border-radius: 7px; }\n"
-"QLabel#trainLossCardTitle { color: #8ba292; }\n"
-"QLabel#trainLossCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }\n"
-"QFrame#trainMapCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }\n"
-"QLabel#trainMapCardTitle { color: #8ba292; }\n"
-"QLabel#trainMapCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }\n"
-"QFrame#trainEtaCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }\n"
-"QLabel#trainEtaCardTitle { color: #8ba292; }\n"
-"QLabel#trainEtaCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }\n"
-"QFrame#trainLossChart { background: #0d1410; border: 1px solid #293d30; border-radius: 7px; }\n"
-"QLabel#trainLossChartTitle { color: #b1c8b9; font-size: 16px; font-weight: 600; }\n"
-"QLabel#trainLossChartHint { color: #8ba292; }\n"
-"QFrame#trainMetricsChart { background: #0d1410; border: 1px solid #293d30; border-radius: 7px; }\n"
-"QLabel#trainMetricsChartTitle { color: #b1c8"
-                        "b9; font-size: 16px; font-weight: 600; }\n"
-"QLabel#trainMetricsChartHint { color: #8ba292; }\n"
-"QLabel#evalThresholdHint { color: #8ba292; }\n"
-"QFrame#evalMapCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }\n"
-"QLabel#evalMapCardTitle { color: #8ba292; }\n"
-"QLabel#evalMapCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }\n"
-"QFrame#evalPrecisionCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }\n"
-"QLabel#evalPrecisionCardTitle { color: #8ba292; }\n"
-"QLabel#evalPrecisionCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }\n"
-"QFrame#evalRecallCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }\n"
-"QLabel#evalRecallCardTitle { color: #8ba292; }\n"
-"QLabel#evalRecallCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }\n"
-"QFrame#evalF1Card { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }\n"
-"QLabel#evalF1CardTitle { color: #8ba292; }\n"
-"QLabel#evalF1CardValue { color: "
-                        "#e1f4e7; font-size: 25px; font-weight: 600; }\n"
-"QFrame#evalCurveCanvas { background: #0d1410; border: 1px solid #293d30; border-radius: 7px; }\n"
-"QLabel#evalCurveCanvasTitle { color: #b1c8b9; font-size: 16px; font-weight: 600; }\n"
-"QLabel#evalCurveCanvasHint { color: #8ba292; }\n"
-"QFrame#evalConfusionCanvas { background: #0d1410; border: 1px solid #293d30; border-radius: 7px; }\n"
-"QLabel#evalConfusionCanvasTitle { color: #b1c8b9; font-size: 16px; font-weight: 600; }\n"
-"QLabel#evalConfusionCanvasHint { color: #8ba292; }\n"
-"QFrame#predictProcessedCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }\n"
-"QLabel#predictProcessedCardTitle { color: #8ba292; }\n"
-"QLabel#predictProcessedCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }\n"
-"QFrame#predictTotalCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }\n"
-"QLabel#predictTotalCardTitle { color: #8ba292; }\n"
-"QLabel#predictTotalCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }"
-                        "\n"
-"QFrame#predictClassesCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }\n"
-"QLabel#predictClassesCardTitle { color: #8ba292; }\n"
-"QLabel#predictClassesCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }\n"
-"QFrame#predictLatencyCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }\n"
-"QLabel#predictLatencyCardTitle { color: #8ba292; }\n"
-"QLabel#predictLatencyCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }\n"
-"QFrame#predictImageViewer { background: #0d1410; border: 1px solid #293d30; border-radius: 7px; }\n"
-"QLabel#predictTotalsHint { color: #8ba292; }\n"
-"", None))
-        self.appTitle.setText(QCoreApplication.translate("MainWindow", u"RT-DETR  /  Studio", None))
-        self.subtitleLabel.setText(QCoreApplication.translate("MainWindow", u"TRAIN  \u00b7  EVALUATE  \u00b7  PREDICT", None))
+"QToolTip { background: #272a31; color: #e9ebf0; border: 1px solid #737987; padding: 6px; }\n"
+"QFrame#trainEpochCard { background: #1b1d22; border: 1px solid #343740; border-radius: 7px; }\n"
+"QLabel#trainEpochCardTitle { color: #9a9fac; }\n"
+"QLabel#trainEpochCardValue { color: #eceef3; font-size: 25px; font-weight: 600; }\n"
+"QFrame#trainLossCard { background: #1b1d2"
+                        "2; border: 1px solid #343740; border-radius: 7px; }\n"
+"QLabel#trainLossCardTitle { color: #9a9fac; }\n"
+"QLabel#trainLossCardValue { color: #eceef3; font-size: 25px; font-weight: 600; }\n"
+"QFrame#trainMapCard { background: #1b1d22; border: 1px solid #343740; border-radius: 7px; }\n"
+"QLabel#trainMapCardTitle { color: #9a9fac; }\n"
+"QLabel#trainMapCardValue { color: #eceef3; font-size: 25px; font-weight: 600; }\n"
+"QFrame#trainEtaCard { background: #1b1d22; border: 1px solid #343740; border-radius: 7px; }\n"
+"QLabel#trainEtaCardTitle { color: #9a9fac; }\n"
+"QLabel#trainEtaCardValue { color: #eceef3; font-size: 25px; font-weight: 600; }\n"
+"QFrame#trainLossChart { background: #131519; border: 1px solid #2f323a; border-radius: 7px; }\n"
+"QLabel#trainLossChartTitle { color: #c6cad4; font-size: 16px; font-weight: 600; }\n"
+"QLabel#trainLossChartHint { color: #9a9fac; }\n"
+"QFrame#trainMetricsChart { background: #131519; border: 1px solid #2f323a; border-radius: 7px; }\n"
+"QLabel#trainMetricsChartTitle { color: #c"
+                        "6cad4; font-size: 16px; font-weight: 600; }\n"
+"QLabel#trainMetricsChartHint { color: #9a9fac; }\n"
+"QLabel#evalThresholdHint { color: #9a9fac; }\n"
+"QFrame#evalMapCard { background: #1b1d22; border: 1px solid #343740; border-radius: 7px; }\n"
+"QLabel#evalMapCardTitle { color: #9a9fac; }\n"
+"QLabel#evalMapCardValue { color: #eceef3; font-size: 25px; font-weight: 600; }\n"
+"QFrame#evalPrecisionCard { background: #1b1d22; border: 1px solid #343740; border-radius: 7px; }\n"
+"QLabel#evalPrecisionCardTitle { color: #9a9fac; }\n"
+"QLabel#evalPrecisionCardValue { color: #eceef3; font-size: 25px; font-weight: 600; }\n"
+"QFrame#evalRecallCard { background: #1b1d22; border: 1px solid #343740; border-radius: 7px; }\n"
+"QLabel#evalRecallCardTitle { color: #9a9fac; }\n"
+"QLabel#evalRecallCardValue { color: #eceef3; font-size: 25px; font-weight: 600; }\n"
+"QFrame#evalF1Card { background: #1b1d22; border: 1px solid #343740; border-radius: 7px; }\n"
+"QLabel#evalF1CardTitle { color: #9a9fac; }\n"
+"QLabel#evalF1CardValue { colo"
+                        "r: #eceef3; font-size: 25px; font-weight: 600; }\n"
+"QFrame#evalCurveCanvas { background: #131519; border: 1px solid #2f323a; border-radius: 7px; }\n"
+"QLabel#evalCurveCanvasTitle { color: #c6cad4; font-size: 16px; font-weight: 600; }\n"
+"QLabel#evalCurveCanvasHint { color: #9a9fac; }\n"
+"QFrame#evalConfusionCanvas { background: #131519; border: 1px solid #2f323a; border-radius: 7px; }\n"
+"QLabel#evalConfusionCanvasTitle { color: #c6cad4; font-size: 16px; font-weight: 600; }\n"
+"QLabel#evalConfusionCanvasHint { color: #9a9fac; }\n"
+"QFrame#predictProcessedCard { background: #1b1d22; border: 1px solid #343740; border-radius: 7px; }\n"
+"QLabel#predictProcessedCardTitle { color: #9a9fac; }\n"
+"QLabel#predictProcessedCardValue { color: #eceef3; font-size: 25px; font-weight: 600; }\n"
+"QFrame#predictTotalCard { background: #1b1d22; border: 1px solid #343740; border-radius: 7px; }\n"
+"QLabel#predictTotalCardTitle { color: #9a9fac; }\n"
+"QLabel#predictTotalCardValue { color: #eceef3; font-size: 25px; font-weight: 600"
+                        "; }\n"
+"QFrame#predictClassesCard { background: #1b1d22; border: 1px solid #343740; border-radius: 7px; }\n"
+"QLabel#predictClassesCardTitle { color: #9a9fac; }\n"
+"QLabel#predictClassesCardValue { color: #eceef3; font-size: 25px; font-weight: 600; }\n"
+"QFrame#predictLatencyCard { background: #1b1d22; border: 1px solid #343740; border-radius: 7px; }\n"
+"QLabel#predictLatencyCardTitle { color: #9a9fac; }\n"
+"QLabel#predictLatencyCardValue { color: #eceef3; font-size: 25px; font-weight: 600; }\n"
+"QFrame#predictImageViewer { background: #131519; border: 1px solid #2f323a; border-radius: 7px; }\n"
+"QLabel#predictTotalsHint { color: #9a9fac; }\n"
+"\n"
+"QFrame#statusHud { background: #17181c; border: 1px solid #32353e; border-radius: 9px; }\n"
+"QFrame#hudDatasetCard, QFrame#hudTrainWeightsCard, QFrame#hudEvalWeightsCard, QFrame#hudExecutionCard { background: #202227; border: none; border-left: 2px solid #414650; border-radius: 4px; }\n"
+"QLabel#hudDatasetTitle, QLabel#hudTrainWeightsTitle, QLabel#hudEvalWeightsTit"
+                        "le, QLabel#hudExecutionTitle { color: #9ca2af; font-size: 11px; font-weight: 600; }\n"
+"QLabel#hudDatasetValue, QLabel#hudTrainWeightsValue, QLabel#hudEvalWeightsValue, QLabel#globalStatusLabel { font-size: 17px; font-weight: 600; color: #e4e7ed; }\n"
+"QLabel[tone=\"ready\"] { color: #6ed7a0; }\n"
+"QLabel[tone=\"warning\"] { color: #e5b86a; }\n"
+"QLabel[tone=\"error\"] { color: #ed8585; }\n"
+"QLabel[tone=\"active\"] { color: #73c8e8; }\n"
+"QLabel[tone=\"neutral\"] { color: #c0c5d0; }\n"
+"QGroupBox#datasetGroup { margin-top: 10px; padding: 8px 3px 2px; }\n"
+"QPushButton#trainStopButton, QPushButton#evalStopButton { color: #e69a92; }\n"
+"QPushButton#trainStopButton:disabled, QPushButton#evalStopButton:disabled { color: #777c88; }\n"
+"\n"
+"QLabel#hudDatasetValue[tone=\"ready\"], QLabel#hudTrainWeightsValue[tone=\"ready\"], QLabel#hudEvalWeightsValue[tone=\"ready\"], QLabel#globalStatusLabel[tone=\"ready\"] { color: #6ed7a0; }\n"
+"QLabel#hudDatasetValue[tone=\"warning\"], QLabel#hudTrainWeightsValue[tone=\"warning"
+                        "\"], QLabel#hudEvalWeightsValue[tone=\"warning\"], QLabel#globalStatusLabel[tone=\"warning\"] { color: #e5b86a; }\n"
+"QLabel#hudDatasetValue[tone=\"error\"], QLabel#hudTrainWeightsValue[tone=\"error\"], QLabel#hudEvalWeightsValue[tone=\"error\"], QLabel#globalStatusLabel[tone=\"error\"] { color: #ed8585; }\n"
+"QLabel#hudDatasetValue[tone=\"active\"], QLabel#hudTrainWeightsValue[tone=\"active\"], QLabel#hudEvalWeightsValue[tone=\"active\"], QLabel#globalStatusLabel[tone=\"active\"] { color: #73c8e8; }\n"
+"QLabel#hudDatasetValue[tone=\"neutral\"], QLabel#hudTrainWeightsValue[tone=\"neutral\"], QLabel#hudEvalWeightsValue[tone=\"neutral\"], QLabel#globalStatusLabel[tone=\"neutral\"] { color: #c0c5d0; }", None))
+        self.appTitle.setText(QCoreApplication.translate("MainWindow", u"RT-DETR Studio", None))
+        self.subtitleLabel.setText(QCoreApplication.translate("MainWindow", u"TRAINING WORKSPACE", None))
+        self.hudDatasetTitle.setText(QCoreApplication.translate("MainWindow", u"DATASET", None))
+        self.hudDatasetValue.setText(QCoreApplication.translate("MainWindow", u"Not selected", None))
+        self.hudTrainWeightsTitle.setText(QCoreApplication.translate("MainWindow", u"TRAIN WEIGHTS", None))
+        self.hudTrainWeightsValue.setText(QCoreApplication.translate("MainWindow", u"From scratch", None))
+        self.hudEvalWeightsTitle.setText(QCoreApplication.translate("MainWindow", u"EVAL WEIGHTS", None))
+        self.hudEvalWeightsValue.setText(QCoreApplication.translate("MainWindow", u"Not selected", None))
+        self.hudExecutionTitle.setText(QCoreApplication.translate("MainWindow", u"EXECUTION", None))
         self.globalStatusLabel.setText(QCoreApplication.translate("MainWindow", u"\u25cf  \ub300\uae30 \uc911", None))
         self.datasetGroup.setTitle(QCoreApplication.translate("MainWindow", u"\uacf5\ud1b5 \ub370\uc774\ud130\uc14b \u00b7 Train / Eval \uacf5\uc720", None))
         self.datasetPathEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\ub370\uc774\ud130\uc14b \ub8e8\ud2b8 \ud3f4\ub354\ub97c \uc120\ud0dd\ud558\uc138\uc694", None))
@@ -1788,7 +1995,11 @@ class Ui_MainWindow(object):
         self.trainWeightModeCombo.setItemText(0, QCoreApplication.translate("MainWindow", u"\ucc98\uc74c\ubd80\ud130 \ud559\uc2b5", None))
         self.trainWeightModeCombo.setItemText(1, QCoreApplication.translate("MainWindow", u"\uae30\ubcf8 \uac00\uc911\uce58 \ub2e4\uc6b4\ub85c\ub4dc", None))
         self.trainWeightModeCombo.setItemText(2, QCoreApplication.translate("MainWindow", u"\uccb4\ud06c\ud3ec\uc778\ud2b8\uc5d0\uc11c \uc7ac\uac1c", None))
+        self.trainWeightModeCombo.setItemText(3, QCoreApplication.translate("MainWindow", u"Fine-tune from checkpoint", None))
 
+#if QT_CONFIG(tooltip)
+        self.trainWeightModeCombo.setToolTip(QCoreApplication.translate("MainWindow", u"Fine-tune: start a new run using compatible model weights. Resume: restore the same training model, epoch and optimizer.", None))
+#endif // QT_CONFIG(tooltip)
         self.trainWeightsEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\uac00\uc911\uce58 / resume \uccb4\ud06c\ud3ec\uc778\ud2b8 \uacbd\ub85c", None))
         self.trainBrowseWeightsButton.setText(QCoreApplication.translate("MainWindow", u"\uac00\uc911\uce58 \uc120\ud0dd", None))
         self.trainParametersGroup.setTitle(QCoreApplication.translate("MainWindow", u"\ud559\uc2b5 \ud30c\ub77c\ubbf8\ud130", None))
@@ -1815,13 +2026,12 @@ class Ui_MainWindow(object):
         self.trainEmaCheck.setText(QCoreApplication.translate("MainWindow", u"EMA", None))
         self.trainAugmentationCheck.setText(QCoreApplication.translate("MainWindow", u"Augmentation", None))
         self.trainAdvancedButton.setText(QCoreApplication.translate("MainWindow", u"\uc99d\uac15 \u00b7 \uace0\uae09 \uc124\uc815\u2026", None))
-        self.trainOutputGroup.setTitle(QCoreApplication.translate("MainWindow", u"\uc2e4\ud589 \uc800\uc7a5", None))
+        self.trainOutputGroup.setTitle(QCoreApplication.translate("MainWindow", u"Output root (all tasks)", None))
         self.trainRunNameEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\uc2e4\ud589 \uc774\ub984 \u00b7 \ube44\uc6b0\uba74 \uc790\ub3d9 \uc0dd\uc131", None))
-        self.trainRunsEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\uacb0\uacfc \ud3f4\ub354", None))
-        self.trainRunsEdit.setText(QCoreApplication.translate("MainWindow", u"output/train/run/", None))
-        self.trainLogsEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\ub85c\uadf8 \ud3f4\ub354", None))
-        self.trainLogsEdit.setText(QCoreApplication.translate("MainWindow", u"output/train/log/", None))
-        self.trainOutputBrowseButton.setText(QCoreApplication.translate("MainWindow", u"\uc800\uc7a5 \ud3f4\ub354 \uc120\ud0dd", None))
+        self.trainOutputRootEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"Output root (shared by Train / Eval / Predict)", None))
+        self.trainOutputHint.setText(QCoreApplication.translate("MainWindow", u"runs/train/<run>\n"
+"logs/train/<run>", None))
+        self.trainOutputBrowseButton.setText(QCoreApplication.translate("MainWindow", u"Select output root", None))
         self.trainRunButton.setText(QCoreApplication.translate("MainWindow", u"\u25b6  Run training", None))
         self.trainStopButton.setText(QCoreApplication.translate("MainWindow", u"\uc911\uc9c0", None))
         self.trainEpochCardTitle.setText(QCoreApplication.translate("MainWindow", u"EPOCH", None))
@@ -1861,6 +2071,7 @@ class Ui_MainWindow(object):
         self.trainDashboardTabs.setTabText(self.trainDashboardTabs.indexOf(self.trainConfigTab), QCoreApplication.translate("MainWindow", u"\uc2e4\ud589 \uc124\uc815", None))
         self.trainConsoleGroup.setTitle(QCoreApplication.translate("MainWindow", u"Run console", None))
         self.trainConsoleEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\ud559\uc2b5\uc744 \uc2dc\uc791\ud558\uba74 \uc2e4\ud589 \ub85c\uadf8\uac00 \ud45c\uc2dc\ub429\ub2c8\ub2e4.", None))
+        self.trainDashboardTabs.setTabText(self.trainDashboardTabs.indexOf(self.trainConsoleTab), QCoreApplication.translate("MainWindow", u"Console", None))
         self.workflowTabs.setTabText(self.workflowTabs.indexOf(self.trainTab), QCoreApplication.translate("MainWindow", u"Train", None))
         self.evalModelGroup.setTitle(QCoreApplication.translate("MainWindow", u"\ud3c9\uac00 \ubaa8\ub378", None))
         self.evalWeightsEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\ud559\uc2b5\ub41c \uccb4\ud06c\ud3ec\uc778\ud2b8 \uacbd\ub85c", None))
@@ -1898,13 +2109,12 @@ class Ui_MainWindow(object):
         self.evalConfSpinLabel.setText(QCoreApplication.translate("MainWindow", u"Conf threshold", None))
         self.evalIouSpinLabel.setText(QCoreApplication.translate("MainWindow", u"Match IoU", None))
         self.evalThresholdHint.setText(QCoreApplication.translate("MainWindow", u"Conf / IoU\ub294 \uace0\uc815 \uc784\uacc4\uac12 P\u00b7R \ubc0f confusion matrix \uae30\uc900\uc785\ub2c8\ub2e4.", None))
-        self.evalOutputGroup.setTitle(QCoreApplication.translate("MainWindow", u"\uacb0\uacfc \uc800\uc7a5", None))
+        self.evalOutputGroup.setTitle(QCoreApplication.translate("MainWindow", u"Output root (all tasks)", None))
         self.evalRunNameEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\uc2e4\ud589 \uc774\ub984 \u00b7 \ube44\uc6b0\uba74 \uc790\ub3d9 \uc0dd\uc131", None))
-        self.evalRunsEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\uacb0\uacfc \ud3f4\ub354", None))
-        self.evalRunsEdit.setText(QCoreApplication.translate("MainWindow", u"output/eval/run/", None))
-        self.evalLogsEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\ub85c\uadf8 \ud3f4\ub354", None))
-        self.evalLogsEdit.setText(QCoreApplication.translate("MainWindow", u"output/eval/log/", None))
-        self.evalOutputBrowseButton.setText(QCoreApplication.translate("MainWindow", u"\uc800\uc7a5 \ud3f4\ub354 \uc120\ud0dd", None))
+        self.evalOutputRootEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"Output root (shared by Train / Eval / Predict)", None))
+        self.evalOutputHint.setText(QCoreApplication.translate("MainWindow", u"runs/eval/<run>\n"
+"logs/eval/<run>", None))
+        self.evalOutputBrowseButton.setText(QCoreApplication.translate("MainWindow", u"Select output root", None))
         self.evalExportButton.setText(QCoreApplication.translate("MainWindow", u"\uc131\ub2a5\ud45c / \uadf8\ub798\ud504 \ub0b4\ubcf4\ub0b4\uae30", None))
         self.evalRunButton.setText(QCoreApplication.translate("MainWindow", u"\u25b6  Run evaluation", None))
         self.evalStopButton.setText(QCoreApplication.translate("MainWindow", u"\uc911\uc9c0", None))
@@ -1917,6 +2127,21 @@ class Ui_MainWindow(object):
         self.evalF1CardTitle.setText(QCoreApplication.translate("MainWindow", u"F1", None))
         self.evalF1CardValue.setText(QCoreApplication.translate("MainWindow", u"\u2014", None))
         self.evalProgressBar.setFormat(QCoreApplication.translate("MainWindow", u"\ud3c9\uac00 \ub300\uae30", None))
+        self.evalCurvesTab.setTitle(QCoreApplication.translate("MainWindow", u"Curves", None))
+        self.evalCurveTypeCombo.setItemText(0, QCoreApplication.translate("MainWindow", u"PR curve", None))
+        self.evalCurveTypeCombo.setItemText(1, QCoreApplication.translate("MainWindow", u"Precision\u2013Confidence", None))
+        self.evalCurveTypeCombo.setItemText(2, QCoreApplication.translate("MainWindow", u"Recall\u2013Confidence", None))
+        self.evalCurveTypeCombo.setItemText(3, QCoreApplication.translate("MainWindow", u"F1\u2013Confidence", None))
+
+        self.evalCurveClassCombo.setItemText(0, QCoreApplication.translate("MainWindow", u"\uc804\uccb4 \ud074\ub798\uc2a4", None))
+
+        self.evalCurveCanvasTitle.setText(QCoreApplication.translate("MainWindow", u"Evaluation curves", None))
+        self.evalCurveCanvasHint.setText(QCoreApplication.translate("MainWindow", u"\ud3c9\uac00 \uc644\ub8cc \ud6c4 \ud074\ub798\uc2a4\ubcc4 \uace1\uc120\uc774 \ud45c\uc2dc\ub429\ub2c8\ub2e4", None))
+        self.evalConfusionTab.setTitle(QCoreApplication.translate("MainWindow", u"Confusion matrix", None))
+        self.evalNormalizeMatrixCheck.setText(QCoreApplication.translate("MainWindow", u"\uc815\uaddc\ud654\ud574\uc11c \ud45c\uc2dc", None))
+        self.evalConfusionCanvasTitle.setText(QCoreApplication.translate("MainWindow", u"Confusion matrix", None))
+        self.evalConfusionCanvasHint.setText(QCoreApplication.translate("MainWindow", u"\ud589: \uc2e4\uc81c \ud074\ub798\uc2a4 \u00b7 \uc5f4: \uc608\uce21 \ud074\ub798\uc2a4 \u00b7 background \ud3ec\ud568", None))
+        self.evalPerformanceTab.setTitle(QCoreApplication.translate("MainWindow", u"Class performance", None))
         ___qtablewidgetitem9 = self.evalPerformanceTable.horizontalHeaderItem(0)
         ___qtablewidgetitem9.setText(QCoreApplication.translate("MainWindow", u"Class", None))
         ___qtablewidgetitem10 = self.evalPerformanceTable.horizontalHeaderItem(1)
@@ -1933,25 +2158,12 @@ class Ui_MainWindow(object):
         ___qtablewidgetitem15.setText(QCoreApplication.translate("MainWindow", u"AP50", None))
         ___qtablewidgetitem16 = self.evalPerformanceTable.horizontalHeaderItem(7)
         ___qtablewidgetitem16.setText(QCoreApplication.translate("MainWindow", u"AP50\u201395", None))
-        self.evalDashboardTabs.setTabText(self.evalDashboardTabs.indexOf(self.evalPerformanceTab), QCoreApplication.translate("MainWindow", u"\uc131\ub2a5\ud45c", None))
-        self.evalCurveTypeCombo.setItemText(0, QCoreApplication.translate("MainWindow", u"PR curve", None))
-        self.evalCurveTypeCombo.setItemText(1, QCoreApplication.translate("MainWindow", u"Precision\u2013Confidence", None))
-        self.evalCurveTypeCombo.setItemText(2, QCoreApplication.translate("MainWindow", u"Recall\u2013Confidence", None))
-        self.evalCurveTypeCombo.setItemText(3, QCoreApplication.translate("MainWindow", u"F1\u2013Confidence", None))
-
-        self.evalCurveClassCombo.setItemText(0, QCoreApplication.translate("MainWindow", u"\uc804\uccb4 \ud074\ub798\uc2a4", None))
-
-        self.evalCurveCanvasTitle.setText(QCoreApplication.translate("MainWindow", u"Evaluation curves", None))
-        self.evalCurveCanvasHint.setText(QCoreApplication.translate("MainWindow", u"\ud3c9\uac00 \uc644\ub8cc \ud6c4 \ud074\ub798\uc2a4\ubcc4 \uace1\uc120\uc774 \ud45c\uc2dc\ub429\ub2c8\ub2e4", None))
-        self.evalDashboardTabs.setTabText(self.evalDashboardTabs.indexOf(self.evalCurvesTab), QCoreApplication.translate("MainWindow", u"Curves", None))
-        self.evalNormalizeMatrixCheck.setText(QCoreApplication.translate("MainWindow", u"\uc815\uaddc\ud654\ud574\uc11c \ud45c\uc2dc", None))
-        self.evalConfusionCanvasTitle.setText(QCoreApplication.translate("MainWindow", u"Confusion matrix", None))
-        self.evalConfusionCanvasHint.setText(QCoreApplication.translate("MainWindow", u"\ud589: \uc2e4\uc81c \ud074\ub798\uc2a4 \u00b7 \uc5f4: \uc608\uce21 \ud074\ub798\uc2a4 \u00b7 background \ud3ec\ud568", None))
-        self.evalDashboardTabs.setTabText(self.evalDashboardTabs.indexOf(self.evalConfusionTab), QCoreApplication.translate("MainWindow", u"Confusion matrix", None))
+        self.evalDashboardTabs.setTabText(self.evalDashboardTabs.indexOf(self.evalOverviewTab), QCoreApplication.translate("MainWindow", u"Overview", None))
         self.evalConfigPreview.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\ud3c9\uac00\uc5d0 \uc0ac\uc6a9\ud55c \uc124\uc815\uc774 \ud45c\uc2dc\ub429\ub2c8\ub2e4.", None))
         self.evalDashboardTabs.setTabText(self.evalDashboardTabs.indexOf(self.evalConfigTab), QCoreApplication.translate("MainWindow", u"\uc2e4\ud589 \uc124\uc815", None))
         self.evalConsoleGroup.setTitle(QCoreApplication.translate("MainWindow", u"Evaluation console", None))
         self.evalConsoleEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\ud3c9\uac00\ub97c \uc2dc\uc791\ud558\uba74 \uc2e4\ud589 \ub85c\uadf8\uac00 \ud45c\uc2dc\ub429\ub2c8\ub2e4.", None))
+        self.evalDashboardTabs.setTabText(self.evalDashboardTabs.indexOf(self.evalConsoleTab), QCoreApplication.translate("MainWindow", u"Console", None))
         self.workflowTabs.setTabText(self.workflowTabs.indexOf(self.evalTab), QCoreApplication.translate("MainWindow", u"Eval", None))
         self.predictModelGroup.setTitle(QCoreApplication.translate("MainWindow", u"\ucd94\ub860 \ubaa8\ub378", None))
         self.predictWeightsEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\ud559\uc2b5\ub41c \uccb4\ud06c\ud3ec\uc778\ud2b8 \uacbd\ub85c", None))
@@ -1986,6 +2198,11 @@ class Ui_MainWindow(object):
         self.predictFileCountLabel.setText(QCoreApplication.translate("MainWindow", u"\uc120\ud0dd\ud55c \uc774\ubbf8\uc9c0 0\uac1c", None))
         self.predictRemoveFilesButton.setText(QCoreApplication.translate("MainWindow", u"\uc120\ud0dd \uc81c\uac70", None))
         self.predictClearFilesButton.setText(QCoreApplication.translate("MainWindow", u"\uc804\uccb4 \ube44\uc6b0\uae30", None))
+        self.predictOutputGroup.setTitle(QCoreApplication.translate("MainWindow", u"Output root (all tasks)", None))
+        self.predictOutputRootEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"Output root (shared by Train / Eval / Predict)", None))
+        self.predictOutputHint.setText(QCoreApplication.translate("MainWindow", u"runs/predict/<run>\n"
+"logs/predict/<run>", None))
+        self.predictOutputBrowseButton.setText(QCoreApplication.translate("MainWindow", u"Select output root", None))
         self.predictExportButton.setText(QCoreApplication.translate("MainWindow", u"Overlay / \uacb0\uacfc \uc800\uc7a5", None))
         self.predictRunButton.setText(QCoreApplication.translate("MainWindow", u"\u25b6  Predict all", None))
         self.predictStopButton.setText(QCoreApplication.translate("MainWindow", u"\uc911\uc9c0", None))
@@ -2009,6 +2226,7 @@ class Ui_MainWindow(object):
         self.predictImageViewer.setText(QCoreApplication.translate("MainWindow", u"\uc774\ubbf8\uc9c0 / Overlay \ubbf8\ub9ac\ubcf4\uae30\n"
 "\n"
 "\uc67c\ucabd\uc5d0\uc11c \ud30c\uc77c\uc744 \uc120\ud0dd\ud558\uc138\uc694", None))
+        self.predictResultsTabs.setTabText(self.predictResultsTabs.indexOf(self.predictPreviewTab), QCoreApplication.translate("MainWindow", u"Preview", None))
         ___qtablewidgetitem17 = self.predictDetectionsTable.horizontalHeaderItem(0)
         ___qtablewidgetitem17.setText(QCoreApplication.translate("MainWindow", u"Class ID", None))
         ___qtablewidgetitem18 = self.predictDetectionsTable.horizontalHeaderItem(1)

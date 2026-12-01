@@ -1,15 +1,15 @@
 import logging
 import sys
-from pathlib import Path
 
 from PySide6.QtWidgets import QApplication
 
 from app.main_window import MainWindow
+from config import config
 
 
 def main() -> int:
     """Create the app logger and run the fullscreen main window."""
-    log_path = Path(__file__).resolve().parent / "output/logs/app.log"
+    log_path = config.ROOT_PATH / config.OUTPUT_ROOT / config.LOGS_FOLDER / "app.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     logger = logging.getLogger("rtdetr.app")
     logger.setLevel(logging.INFO)

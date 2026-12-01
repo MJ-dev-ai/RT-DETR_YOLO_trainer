@@ -37,8 +37,12 @@ def build_train_config(
     preset = yaml_utils.load_config(str(folder / teacher["config"]), {})
     yaml_utils.merge_dict(result, preset)
     # Internal teacher preset paths are relative to the RT-DETR root.
-    for key in ("dinov3_repo_path", "dinov3_weights_path"):
-        result["teacher_model"][key] = str((config.RTDETR_PATH / result["teacher_model"][key]).resolve())
+    result["teacher_model"]["dinov3_repo_path"] = str(
+        (config.RTDETR_PATH / result["teacher_model"]["dinov3_repo_path"]).resolve()
+    )
+    result["teacher_model"]["dinov3_weights_path"] = str(
+        (config.TEACHER_WEIGHTS_PATH / teacher["filename"]).resolve()
+    )
 
     for split, key in (("train", "train_dataloader"), ("val", "val_dataloader")):
         for field in ("img_folder", "ann_file"):
@@ -151,10 +155,13 @@ def build_train_config(
 
     weights = params.get("weights", {}).copy()
     download, resume = weights.get("download", False), weights.get("resume", False)
-    if download and resume:
-        raise ValueError("download and resume cannot both be true")
+    tuning = weights.get("tuning", False)
+    if any(type(value) is not bool for value in (download, resume, tuning)):
+        raise ValueError("Weight mode flags must be booleans")
+    if sum((download, resume, tuning)) > 1:
+        raise ValueError("download, resume and tuning are mutually exclusive")
     result.update(tuning=None, resume=None)
-    if download or resume:
+    if download or resume or tuning:
         checkpoint = config.ROOT_PATH / weights["root"] / weights["filename"]
         result["resume" if resume else "tuning"] = str(checkpoint)
     backbone = result["RTv4"]["backbone"]
@@ -183,12 +190,15 @@ def build_train_config(
     return yaml_config.YAMLConfig(str(config.DEFAULT_CONFIG_PATH), **result)
 
 
-def build_eval_config() -> yaml_config.YAMLConfig:
+def build_eval_config(
+    params_path: str | Path | None = None,
+    dataset_path: str | Path | None = None,
+) -> yaml_config.YAMLConfig:
     """Build evaluation config with trained model weights loaded on CPU."""
-    dataset = read_yml(config.DATASET_YAML_PATH)
+    dataset = read_yml(dataset_path or config.DATASET_YAML_PATH)
     dataset_root = config.ROOT_PATH / (dataset.get("root") or ".")
     result = yaml_utils.load_config(str(config.DEFAULT_CONFIG_PATH), {})
-    params = read_yml(config.PARAMS_YAML_PATH)
+    params = read_yml(params_path or config.PARAMS_YAML_PATH)
     evaluation = params["eval"]
     checkpoint = evaluation.get("weights")
     if not checkpoint:
@@ -252,19 +262,27 @@ def build_eval_config() -> yaml_config.YAMLConfig:
     )
     result["scaler"]["enabled"] = False
     result["teacher_model"] = None
+    for key in ("val_conf_threshold", "val_match_iou_threshold"):
+        value = evaluation.get(key, result.get(key, 0.5))
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or not 0 <= value <= 1:
+            raise ValueError(f"{key} must be between 0 and 1")
+        result[key] = value
     _set_log_paths(result, params)
     cfg = yaml_config.YAMLConfig(str(config.DEFAULT_CONFIG_PATH), **result)
     _load_model_weights(cfg, config.ROOT_PATH / checkpoint)
     return cfg
 
 
-def build_predict_config() -> yaml_config.YAMLConfig:
+def build_predict_config(
+    params_path: str | Path | None = None,
+    dataset_path: str | Path | None = None,
+) -> yaml_config.YAMLConfig:
     """Build inference config with trained model weights loaded on CPU.
 
     The prediction runner applies confidence filtering after postprocessing.
     """
     result = yaml_utils.load_config(str(config.DEFAULT_CONFIG_PATH), {})
-    params = read_yml(config.PARAMS_YAML_PATH)
+    params = read_yml(params_path or config.PARAMS_YAML_PATH)
     prediction = params["predict"]
     checkpoint = prediction.get("weights")
     if not checkpoint:
@@ -290,7 +308,7 @@ def build_predict_config() -> yaml_config.YAMLConfig:
         result[backbone]["local_model_dir"] = directory.resolve().as_posix() + "/"
     if "pretrained" in result[backbone]:
         result[backbone]["pretrained"] = False
-    dataset = read_yml(config.DATASET_YAML_PATH)
+    dataset = read_yml(dataset_path or config.DATASET_YAML_PATH)
     names = dataset["names"]
     if not names:
         raise ValueError("Dataset names must not be empty")

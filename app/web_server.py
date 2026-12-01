@@ -1,114 +1,45 @@
-"""Single-user Trainer HTTP API; owns one training process and its saved inputs."""
+"""Single-user web UI; reuse desktop configuration, process and metric services."""
 import argparse
-import copy
+from dataclasses import asdict
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import ipaddress
 import json
 import math
+import mimetypes
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import secrets
+import shutil
 import signal
 import subprocess
-import sys
-from datetime import datetime
-from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlsplit
 
 import yaml
 
 from config import config
+from src.core.training_config import (
+    TrainOptions, inspect_dataset, prepare_output_root, prepare_training, save_run_config,
+)
+from src.core.training_metrics import calculate_metrics, read_metrics
+from src.train.training_process import TrainingProcess
+
+WEB_CONFIG = config.CODE_PATH / "config" / "web.yml"
+WEB_ASSETS = Path(__file__).parent / "web"
+ACTIVE = {"starting", "running", "stopping", "detached"}
+ARTIFACT_SUFFIXES = {".json", ".yml", ".yaml", ".png", ".csv", ".log"}
 
 
 def read_yaml(path: Path) -> dict:
-    """Read a YAML mapping, rejecting empty or non-mapping input."""
+    """Read a mapping without importing model or desktop dependencies."""
     value = yaml.safe_load(path.read_text(encoding="utf-8-sig"))
     if not isinstance(value, dict):
-        raise ValueError(f"A YAML mapping is required: {path}")
+        raise ValueError(f"A YAML mapping is required: {path.name}")
     return value
 
 
-def inspect_dataset(root: Path) -> dict:
-    """Inspect the desktop app's dataset layout without modifying source files."""
-    root = root.resolve()
-    source = next((root / name for name in ("data.yaml", "data.yml")
-                   if (root / name).is_file()), None)
-    if source is None:
-        raise ValueError("The dataset folder must contain data.yaml or data.yml")
-    names = read_yaml(source).get("names")
-    if isinstance(names, dict):
-        if (any(type(key) is not int for key in names)
-                or sorted(names) != list(range(len(names)))):
-            raise ValueError("Class IDs must be consecutive integers starting at zero")
-        names = list(names.values()) if not names else [names[i] for i in range(len(names))]
-    if (not isinstance(names, list) or not names
-            or any(not isinstance(name, str) or not name.strip() for name in names)):
-        raise ValueError("A valid list of class names is required")
-    splits = {}
-    for split in ("train", "val", "test"):
-        images = root / "images" / split
-        labels = root / "labels" / split
-        annotation = root / "annotations" / f"instances_{split}.json"
-        if (images.is_dir() and labels.is_dir() and annotation.is_file()
-                and any(p.is_file() for p in images.iterdir())
-                and any(p.is_file() for p in labels.iterdir())):
-            splits[split] = {"img_folder": str(images), "ann_file": str(annotation)}
-    if not {"train", "val"}.issubset(splits):
-        raise ValueError("Train/val images, labels and annotations/instances_*.json are required")
-    return {"root": str(root), "names": names, "splits": splits}
-
-
-def prepare_inputs(root: Path, payload: dict) -> tuple[dict, dict]:
-    """Validate web inputs and freeze independent per-run training configuration."""
-    params = yaml.safe_load(payload["params_yaml"])
-    dataset = yaml.safe_load(payload["dataset_yaml"])
-    if not isinstance(params, dict) or not isinstance(dataset, dict):
-        raise ValueError("Configuration must be a YAML mapping")
-    params, dataset = copy.deepcopy(params), copy.deepcopy(dataset)
-    info = inspect_dataset(root / payload["dataset_root"])
-    dataset.update(root=info["root"], names=dict(enumerate(info["names"])),
-                   num_classes=len(info["names"]))
-    for split in ("train", "val", "test"):
-        dataset[split] = info["splits"].get(split)
-    for kind, key in (("backbones", "backbone"), ("teachers", "teacher")):
-        presets = read_yaml(root / "externals/rtdetrv4/configs/defaults" / kind / "index.yml")
-        if params["model"][key] not in presets["presets"]:
-            raise ValueError(f"Unknown {key}")
-    train = params["train"]
-    for key, value, minimum in (
-        ("epoches", train["epoches"], 1), ("imgsz", train["imgsz"], 1),
-        ("batch", train["loader"]["total_batch_size"], 1),
-        ("workers", train["loader"]["num_workers"], 0),
-    ):
-        if type(value) is not int or value < minimum:
-            raise ValueError(f"{key}: An integer greater than or equal to {minimum} is required")
-    for key in ("lr", "backbone_lr", "weight_decay"):
-        value = train["optimizer"][key]
-        if (type(value) not in (int, float) or not math.isfinite(value)
-                or value < 0):
-            raise ValueError(f"Invalid optimizer.{key}")
-    weights = params["weights"]
-    if weights.get("download"):
-        raise ValueError("Automatic weight download is not supported in the web UI")
-    if weights.get("resume"):
-        if not (root / weights["root"] / weights["filename"]).is_file():
-            raise ValueError("Resume checkpoint not found")
-    epochs = train["epoches"]
-    scheduler = train["scheduler"]
-    if "flat_epoch" in scheduler:
-        scheduler["flat_epoch"] = min(scheduler["flat_epoch"], epochs - 1)
-    augmentation = dataset.setdefault("augmentation", {})
-    for section, key in (("schedule", "epoch"), ("mixup", "mixup_epochs")):
-        if key in augmentation.get(section, {}):
-            augmentation[section][key] = [min(value, epochs)
-                                         for value in augmentation[section][key]]
-    name = params["output"].get("run_name") or datetime.now().strftime("web_%Y%m%d_%H%M%S_%f")
-    if name in (".", "..") or any(char in name for char in '<>:"/\\|?*'):
-        raise ValueError("Run name must be a folder name without path separators")
-    params["output"]["run_name"] = name
-    return params, dataset
-
-
 def tail(path: Path, limit: int = 160_000) -> str:
-    """Read a bounded UTF-8 log tail while a child may still be writing."""
+    """Read a bounded UTF-8 console tail while the worker may still be writing."""
     if not path.is_file():
         return ""
     with path.open("rb") as stream:
@@ -117,142 +48,275 @@ def tail(path: Path, limit: int = 160_000) -> str:
 
 
 class Trainer:
-    """Own a child process; HTTPServer serializes start/stop/status operations."""
+    """Own one child; HTTPServer serializes commands and periodic process polling."""
 
-    def __init__(self, root: Path) -> None:
-        self.root = root
-        self.jobs_dir = root / "output/web_jobs"
-        self.process: subprocess.Popen | None = None
+    def __init__(self, settings: dict) -> None:
+        self.root = (config.ROOT_PATH / settings["path_root"]).resolve()
+        if not self.root.is_dir():
+            raise ValueError("Configured path_root must be an existing directory")
+        self.jobs_dir = self.path(settings["state_dir"])
+        self.process = TrainingProcess()
         self.job: dict | None = None
+        self.refresh_seconds = settings["refresh_seconds"]
+
+    def path(self, value: str) -> Path:
+        """Resolve browser paths inside the configured root, including symlinks."""
+        if (not isinstance(value, str) or not value.strip() or "\\" in value
+                or PureWindowsPath(value).drive or Path(value).is_absolute()):
+            raise ValueError("Use a relative path with forward slashes")
+        path = (self.root / value.strip()).resolve()
+        if not path.is_relative_to(self.root):
+            raise ValueError("The path must stay inside the configured root")
+        return path
+
+    def relative(self, path: Path) -> str:
+        return path.relative_to(self.root).as_posix()
 
     def defaults(self) -> dict:
-        """Return editable configuration and the repository's model catalogs."""
-        result = {f"{name}_yaml": (self.root / f"config/{name}.yml").read_text(encoding="utf-8")
-                  for name in ("params", "dataset")}
-        result["params"] = read_yaml(self.root / "config/params.yml")
-        result["root"] = str(self.root)
-        for kind in ("backbones", "teachers"):
-            result[kind] = list(read_yaml(self.root / "externals/rtdetrv4/configs/defaults"
-                                          / kind / "index.yml")["presets"])
-        return result
+        params = read_yaml(config.PARAMS_YAML_PATH)
+        dataset = read_yaml(config.DATASET_YAML_PATH)
+        train, evaluation = params["train"], params["eval"]
+        catalogs = {kind: list(read_yaml(config.RTDETR_PATH / "configs/defaults"
+                                        / kind / "index.yml")["presets"])
+                    for kind in ("backbones", "teachers")}
+        common = dict(backbone=params["model"]["backbone"],
+                      device=params["runtime"]["device"], seed=params["runtime"]["seed"])
+        return dict(
+            **catalogs, refresh_seconds=self.refresh_seconds,
+            output_root=config.OUTPUT_ROOT.as_posix(),
+            train=dict(**common, teacher=params["model"]["teacher"], weight_mode=0,
+                       epochs=train["epoches"], image_size=train["imgsz"],
+                       batch_size=train["loader"]["total_batch_size"],
+                       workers=train["loader"]["num_workers"], amp=train["use_amp"],
+                       ema=train["use_ema"], optimizer=train["optimizer"]["type"],
+                       lr=train["optimizer"]["lr"], backbone_lr=train["optimizer"]["backbone_lr"],
+                       weight_decay=train["optimizer"]["weight_decay"],
+                       scheduler=train["scheduler"]["name"], warmup=train["scheduler"]["warmup_iter"],
+                       augmentation=dataset["augmentation"]["enabled"], run_name=""),
+            eval=dict(**common, image_size=evaluation["imgsz"],
+                      batch_size=evaluation["loader"]["total_batch_size"],
+                      workers=evaluation["loader"]["num_workers"], split="val",
+                      conf_threshold=evaluation.get("val_conf_threshold", .25),
+                      iou_threshold=evaluation.get("val_match_iou_threshold", .5), run_name=""),
+        )
 
-    def _save(self) -> None:
-        path = self.jobs_dir / f"{self.job['id']}.json"
+    def browse(self, value: str, kind: str) -> dict:
+        root = self.path(value)
+        if kind not in ("folder", "weight") or not root.is_dir():
+            raise ValueError("Choose an existing directory")
+        entries = []
+        for path in root.iterdir():
+            if path.name.startswith(".") or not path.resolve().is_relative_to(self.root):
+                continue
+            directory = path.is_dir()
+            if directory or kind == "weight" and path.suffix.lower() in (".pth", ".pt"):
+                entries.append(dict(name=path.name, path=self.relative(path), directory=directory))
+        entries.sort(key=lambda item: (not item["directory"], item["name"].lower()))
+        return dict(path=self.relative(root), parent=self.relative(root.parent)
+                    if root != self.root else None, entries=entries[:500], truncated=len(entries) > 500)
+
+    def dataset(self, value: str) -> dict:
+        root = self.path(value)
+        names, annotations = inspect_dataset(root)
+        for split, path in annotations.items():
+            for child in (path, root / "images" / split, root / "labels" / split):
+                self.path(self.relative(child))
+        return dict(path=self.relative(root), names=names, splits=list(annotations))
+
+    def weight(self, value: str) -> dict:
+        path = self.path(value)
+        if not path.is_file() or path.suffix.lower() not in (".pt", ".pth"):
+            raise ValueError("Select an existing .pt or .pth checkpoint")
+        return dict(path=self.relative(path), name=path.name)
+
+    def output(self, value: str) -> dict:
+        root = self.path(value)
+        for parent in (config.RUNS_FOLDER, config.LOGS_FOLDER):
+            for mode in ("train", "eval", "predict"):
+                self.path(self.relative(root / parent / mode))
+        prepare_output_root(root)
+        return dict(path=self.relative(root), runs=config.RUNS_FOLDER, logs=config.LOGS_FOLDER)
+
+    def _save(self, job: dict) -> None:
+        self.jobs_dir.mkdir(parents=True, exist_ok=True)
+        path = self.jobs_dir / f"{job['id']}.json"
         temporary = path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(self.job, ensure_ascii=False), encoding="utf-8")
+        temporary.write_text(json.dumps(job, allow_nan=False), encoding="utf-8")
         temporary.replace(path)
 
     def refresh(self) -> None:
-        if self.process is not None and self.process.poll() is not None:
-            code = self.process.returncode
-            self.job.update(status="completed" if code == 0 else "failed", exit_code=code)
-            self.process = None
-            self._save()
+        if self.job is None or self.job["status"] not in ACTIVE:
+            return
+        code = self.process.poll()
+        if code is not None:
+            self.job.update(status="stopped" if self.process.stop_requested else
+                            "completed" if code == 0 else "failed", exit_code=code)
+            self._save(self.job)
+
+    def history(self) -> list[dict]:
+        self.refresh()
+        jobs = []
+        for path in sorted(self.jobs_dir.glob("*.json"), reverse=True)[:100]:
+            job = json.loads(path.read_text(encoding="utf-8"))
+            if job["status"] in ACTIVE and (not self.job or job["id"] != self.job["id"]):
+                status = self.path(job["run_dir"]) / "process_status.json"
+                if status.is_file():
+                    code = json.loads(status.read_text(encoding="utf-8"))["exit_code"]
+                    job.update(status="completed" if code == 0 else "failed", exit_code=code)
+                    self._save(job)
+                else:
+                    job["status"] = "detached"
+            jobs.append(job)
+        return jobs
 
     def start(self, payload: dict) -> dict:
-        """Snapshot settings and launch training without shell interpolation."""
-        self.refresh()
-        if self.process is not None:
-            raise ValueError("Training is already running")
-        params, dataset = prepare_inputs(self.root, payload)
-        # Form values override the full YAML at the request boundary.
-        run_name = params["output"]["run_name"]
-        run_dir = (self.root / params["output"]["runs"] / run_name).resolve()
-        log_dir = (self.root / params["output"]["logs"] / run_name).resolve()
-        run_dir.mkdir(parents=True, exist_ok=False)
-        log_dir.mkdir(parents=True, exist_ok=True)
-        params["output"].update(runs=str(run_dir.parent), logs=str(log_dir.parent))
-        params["logging"].update(console_file=str(log_dir / "train_console.log"),
-                                 metrics_file=str(log_dir / "metrics.jsonl"))
-        for name, values in (("params", params), ("dataset", dataset)):
-            (run_dir / f"{name}.yml").write_text(
-                yaml.safe_dump(values, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        self.jobs_dir.mkdir(parents=True, exist_ok=True)
-        self.job = {"id": datetime.now().strftime("%Y%m%d_%H%M%S_%f"), "name": run_name,
-                    "run_dir": str(run_dir), "log_dir": str(log_dir),
-                    "epochs": params["train"]["epoches"], "status": "starting",
-                    "console": str(run_dir / "web_console.log"), "exit_code": None}
-        self._save()
+        """Validate form values, use shared YAML preparation, launch one detached worker."""
+        if any(job["status"] in ACTIVE for job in self.history()):
+            raise ValueError("A job is already active. Wait for it to finish before starting another.")
+        mode = payload["mode"]
+        if mode not in ("train", "eval"):
+            raise ValueError("Choose Train or Eval")
+        defaults = self.defaults()
+        values = payload["settings"]
+        if not isinstance(values, dict) or set(values) - set(defaults[mode]):
+            raise ValueError("Unknown settings")
+        values = defaults[mode] | values
+        for key, default in defaults[mode].items():
+            value = values[key]
+            if type(default) is float:
+                valid = type(value) in (int, float) and math.isfinite(value) and value >= 0
+            else:
+                valid = type(value) is type(default)
+            if not valid:
+                raise ValueError(f"Invalid {key}")
+        for key in ("epochs", "image_size", "batch_size", "workers", "seed", "warmup"):
+            if key in values and values[key] < (1 if key in ("epochs", "image_size", "batch_size") else 0):
+                raise ValueError(f"Invalid {key}")
+        if values["backbone"] not in defaults["backbones"]:
+            raise ValueError("Unknown backbone")
+        device = values["device"]
+        if device != "cpu" and not (device.startswith("cuda:") and device[5:].isdigit()):
+            raise ValueError("Device must be cpu or cuda:<index>")
+        dataset_info = self.dataset(payload["dataset_root"])
+        dataset_root = self.path(dataset_info["path"])
+        names, annotations = inspect_dataset(dataset_root)
+        weight = None
+        if payload.get("weights"):
+            weight = self.path(self.weight(payload["weights"])["path"])
+        if mode == "train":
+            if values["teacher"] not in defaults["teachers"]:
+                raise ValueError("Unknown teacher")
+            if values["weight_mode"] not in (0, 2, 3):
+                raise ValueError("Choose from scratch, fine-tune or resume")
+            if values["optimizer"] != "AdamW" or values["scheduler"] != "cosine":
+                raise ValueError("Unsupported optimizer or scheduler")
+            if not {"train", "val"}.issubset(annotations):
+                raise ValueError("Training requires train and val splits")
+            if values["weight_mode"] in (2, 3) and weight is None:
+                raise ValueError("Select a checkpoint for fine-tuning or resume")
+        elif weight is None or values["split"] not in annotations or values["split"] not in ("val", "test"):
+            raise ValueError("Evaluation requires a checkpoint and a populated val/test split")
+        if mode == "eval" and any(not 0 <= values[key] <= 1 for key in ("conf_threshold", "iou_threshold")):
+            raise ValueError("Thresholds must be between zero and one")
+        output = self.path(self.output(payload["output_root"])["path"])
+        runs, logs = str(output / config.RUNS_FOLDER / mode), str(output / config.LOGS_FOLDER / mode)
+        if mode == "train":
+            run = prepare_training(TrainOptions(dataset=dataset_root, class_names=names,
+                annotations=annotations, weights=weight, runs=runs, logs=logs, **values))
+        else:
+            params, dataset = read_yaml(config.PARAMS_YAML_PATH), read_yaml(config.DATASET_YAML_PATH)
+            params["model"]["backbone"] = values["backbone"]
+            params["runtime"].update(device=device, seed=values["seed"])
+            dataset.update(root=str(dataset_root), names=dict(enumerate(names)), num_classes=len(names))
+            for split in ("train", "val", "test"):
+                dataset[split] = dict(img_folder=f"images/{split}", ann_file=str(annotations[split])) if split in annotations else None
+            params["eval"].update(weights=str(weight), imgsz=values["image_size"], split=values["split"],
+                val_conf_threshold=values["conf_threshold"], val_match_iou_threshold=values["iou_threshold"],
+                loader=dict(total_batch_size=values["batch_size"], num_workers=values["workers"]),
+                output=dict(run_name=values["run_name"], runs=runs, logs=logs))
+            run = save_run_config(params, dataset, mode)
+        self.job = dict(id=datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f"), mode=mode,
+            name=run.params_path.parent.name, run_dir=self.relative(run.params_path.parent),
+            metrics=self.relative(run.metrics_path), epochs=run.epochs, status="starting", exit_code=None,
+            console=self.relative(run.params_path.parent / "process_console.log"),
+            created_at=datetime.now(timezone.utc).isoformat())
+        self._save(self.job)
         try:
-            with Path(self.job["console"]).open("wb") as output:
-                self.process = subprocess.Popen(
-                    [sys.executable, "-u", "-m", "src.train.training_process", "--params",
-                     str(run_dir / "params.yml"), "--dataset", str(run_dir / "dataset.yml")],
-                    cwd=self.root, stdout=output, stderr=subprocess.STDOUT,
-                    stdin=subprocess.DEVNULL,
-                    env={**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"},
-                    start_new_session=os.name != "nt",
-                    creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
-                )
+            self.process.start(run, mode=mode, detached=True)
         except OSError:
-            self.job["status"] = "failed"
-            self._save()
+            self.job.update(status="failed", exit_code=-1)
+            self._save(self.job)
             raise
-        self.job["status"] = "running"
-        self._save()
+        self.job.update(status="running", pid=self.process.process.pid)
+        self._save(self.job)
         return self.job
 
     def stop(self) -> dict:
-        """Stop the complete owned process group and wait before allowing restart."""
         self.refresh()
-        if self.process is None:
-            return self.job or {}
-        process = self.process
-        if os.name == "nt":
-            subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
-                           check=True, capture_output=True)
-        else:
-            os.killpg(process.pid, signal.SIGTERM)
-            try:
-                process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                pass
-            # Kill surviving data-loader workers in the owned session as well.
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-        process.wait(timeout=10)
-        self.process = None
-        self.job.update(status="stopped", exit_code=process.returncode)
-        self._save()
-        return self.job
+        if self.job and self.job["status"] in ACTIVE:
+            self.process.stop()
+            self.job["status"] = "stopping"
+            self._save(self.job)
+        return self.job or {}
 
     def status(self, job_id: str = "") -> dict:
-        """Return persisted history, bounded logs, and complete epoch JSON records."""
-        self.refresh()
-        history = []
-        for path in sorted(self.jobs_dir.glob("*.json"), reverse=True)[:100]:
-            item = json.loads(path.read_text(encoding="utf-8"))
-            if item["status"] in ("starting", "running") and (
-                    not self.job or item["id"] != self.job["id"]):
-                item["status"] = "unknown"
-            history.append(item)
-        selected = next((job for job in history if job["id"] == job_id), None)
+        jobs = self.history()
+        active = next((job for job in jobs if job["status"] in ACTIVE), None)
+        selected = next((job for job in jobs if job["id"] == job_id), None)
+        selected = selected or active or (jobs[0] if jobs else None)
+        result = dict(history=jobs, active=active, job=selected, console="", metrics={}, report=None,
+                      evaluation={}, artifacts=[], can_stop=bool(active and self.job
+                      and active["id"] == self.job["id"] and active["status"] == "running"))
         if selected is None:
-            selected = self.job or (history[0] if history else None)
-        records = []
-        console = ""
-        if selected:
-            console = tail(Path(selected["console"]))
-            for line in tail(Path(selected["log_dir"]) / "metrics.jsonl", 2_000_000).splitlines():
-                try:
-                    value = json.loads(line)
-                    if isinstance(value, dict) and "epoch" in value:
-                        records.append(value)
-                except ValueError:
-                    continue
-        return {"active": self.job if self.process else None, "job": selected,
-                "history": history, "console": console, "records": records}
+            return result
+        run_dir = self.path(selected["run_dir"])
+        result["console"] = tail(self.path(selected["console"]))
+        result["metrics"] = asdict(calculate_metrics(read_metrics(self.path(selected["metrics"])), selected["epochs"]))
+        reports = run_dir / "validation" if selected["mode"] == "train" else run_dir
+        if selected["status"] not in ACTIVE:
+            for name, key in (("report.json", "report"), ("metrics.json", "evaluation")):
+                path = reports / name
+                if path.is_file():
+                    try:
+                        result[key] = json.loads(path.read_text(encoding="utf-8"))
+                    except json.JSONDecodeError:
+                        pass
+        for folder in (run_dir, reports):
+            if folder.is_dir():
+                for path in folder.iterdir():
+                    name = path.relative_to(run_dir).as_posix()
+                    if path.is_file() and path.suffix in ARTIFACT_SUFFIXES and name not in result["artifacts"]:
+                        result["artifacts"].append(name)
+        return result
+
+    def artifact(self, job_id: str, name: str) -> Path:
+        job = next((job for job in self.history() if job["id"] == job_id), None)
+        if job is None or not isinstance(name, str):
+            raise ValueError("Unknown run or artifact")
+        root = self.path(job["run_dir"])
+        path = (root / name).resolve()
+        if (not path.is_relative_to(root) or not path.is_file()
+                or path.suffix not in ARTIFACT_SUFFIXES):
+            raise ValueError("Artifact not found")
+        return path
 
 
 class TrainerServer(HTTPServer):
-    """Own request authentication and the single-user trainer service."""
+    """Serial HTTP service with token authentication and an explicit peer-IP allowlist."""
 
-    def __init__(self, address: tuple[str, int], root: Path) -> None:
-        self.trainer = Trainer(root)
+    def __init__(self, address: tuple[str, int], settings: dict) -> None:
+        self.allowed_clients = {ipaddress.ip_address(value) for value in settings["allowed_clients"]}
+        if not self.allowed_clients:
+            raise ValueError("allowed_clients must contain at least one IP")
         self.token = secrets.token_urlsafe(32)
+        self.trainer = Trainer(settings)
         super().__init__(address, Handler)
+
+    def verify_request(self, request, client_address) -> bool:
+        return ipaddress.ip_address(client_address[0]) in self.allowed_clients
+
+    def service_actions(self) -> None:
+        self.trainer.refresh()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -263,95 +327,100 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args) -> None:
         pass
 
-    def respond(self, status: int, body: bytes, content_type: str) -> None:
+    def send_headers(self, status: int, size: int, content_type: str, filename: str = "") -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Length", str(size))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self'; script-src 'self'; frame-ancestors 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' blob:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+        if filename:
+            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.end_headers()
+
+    def respond(self, status: int, data: dict) -> None:
+        body = json.dumps(data, allow_nan=False).encode("utf-8")
+        self.send_headers(status, len(body), "application/json; charset=utf-8")
         self.wfile.write(body)
 
     def do_GET(self) -> None:
         assets = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
                   "/style.css": ("style.css", "text/css")}
-        if self.path in assets:
-            filename, kind = assets[self.path]
-            self.respond(200, (Path(__file__).parent / "web" / filename).read_bytes(),
-                         f"{kind}; charset=utf-8")
-        else:
-            self.respond(404, b"Not found", "text/plain")
+        asset = assets.get(urlsplit(self.path).path)
+        if asset is None:
+            self.respond(404, {"error": "Not found"})
+            return
+        name, content_type = asset
+        body = (WEB_ASSETS / name).read_bytes()
+        self.send_headers(200, len(body), content_type + "; charset=utf-8")
+        self.wfile.write(body)
 
     def do_POST(self) -> None:
-        if not secrets.compare_digest(self.headers.get("X-Trainer-Token", ""), self.server.token):
-            self.respond(403, b'{"error":"Check the access token"}', "application/json")
+        if not secrets.compare_digest(self.headers.get("X-Trainer-Token", "").encode(),
+                                      self.server.token.encode()):
+            self.respond(403, {"error": "Access token rejected. Open the URL printed by run_web."})
             return
-        # Disallow cross-origin browser requests even if a token was copied.
         origin = self.headers.get("Origin")
         if origin and urlsplit(origin).netloc != self.headers.get("Host"):
-            self.respond(403, b'{"error":"Origin rejected"}', "application/json")
+            self.respond(403, {"error": "Origin rejected"})
             return
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            if not 0 < size <= 1_000_000:
+            if not 0 < size <= 64_000:
                 raise ValueError("Invalid request size")
             payload = json.loads(self.rfile.read(size))
             if not isinstance(payload, dict):
-                raise ValueError("JSON object required")
+                raise ValueError("A JSON object is required")
             trainer = self.server.trainer
-            if self.path == "/api/defaults":
-                result = trainer.defaults()
-            elif self.path == "/api/dataset":
-                result = inspect_dataset(trainer.root / payload["root"])
-            elif self.path == "/api/config":
-                params = yaml.safe_load(payload["yaml"])
-                if not isinstance(params, dict):
-                    raise ValueError("A YAML mapping is required")
-                result = {"params": params}
-            elif self.path == "/api/start":
-                params = yaml.safe_load(payload["params_yaml"])
-                for dotted, value in payload.pop("fields", {}).items():
-                    target = params
-                    parts = dotted.split(".")
-                    for key in parts[:-1]:
-                        target = target[key]
-                    target[parts[-1]] = value
-                payload["params_yaml"] = yaml.safe_dump(params)
-                result = trainer.start(payload)
-            elif self.path == "/api/stop":
-                result = trainer.stop()
-            elif self.path == "/api/status":
-                result = trainer.status(payload.get("id", ""))
-            else:
-                self.respond(404, b'{"error":"Not found"}', "application/json")
+            if self.path == "/api/artifact":
+                path = trainer.artifact(payload["id"], payload["name"])
+                with path.open("rb") as stream:
+                    self.send_headers(200, path.stat().st_size, mimetypes.guess_type(path.name)[0] or "application/octet-stream", path.name)
+                    shutil.copyfileobj(stream, self.wfile)
                 return
-            self.respond(200, json.dumps(result, ensure_ascii=False).encode(), "application/json; charset=utf-8")
-        except (ValueError, TypeError, KeyError, OSError, yaml.YAMLError,
-                subprocess.SubprocessError) as error:
-            self.respond(400, json.dumps({"error": str(error)}, ensure_ascii=False).encode(),
-                         "application/json; charset=utf-8")
+            routes = {"/api/defaults": lambda: trainer.defaults(),
+                      "/api/browse": lambda: trainer.browse(payload["path"], payload["kind"]),
+                      "/api/dataset": lambda: trainer.dataset(payload["path"]),
+                      "/api/weight": lambda: trainer.weight(payload["path"]),
+                      "/api/output": lambda: trainer.output(payload["path"]),
+                      "/api/start": lambda: trainer.start(payload),
+                      "/api/stop": lambda: trainer.stop(),
+                      "/api/status": lambda: trainer.status(payload.get("id", ""))}
+            if self.path not in routes:
+                self.respond(404, {"error": "Not found"})
+                return
+            self.respond(200, routes[self.path]())
+        except (ValueError, TypeError, KeyError, OSError, yaml.YAMLError, subprocess.SubprocessError) as error:
+            self.respond(400, {"error": str(error)})
 
 
 def main() -> None:
-    """Serve a token-protected UI; shutdown stops the process owned by this server."""
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8080)
+    """Serve only the UI; closing a browser or server leaves detached jobs running."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=WEB_CONFIG)
+    parser.add_argument("--host")
+    parser.add_argument("--port", type=int)
     args = parser.parse_args()
-    server = TrainerServer((args.host, args.port), config.ROOT_PATH)
-    print(f"Trainer: http://localhost:{server.server_port}/#token={server.token}", flush=True)
-    print("Training continues after closing the browser. Stopping the server stops training.", flush=True)
+    settings = read_yaml(args.config)
+    if args.host is not None:
+        settings["host"] = args.host
+    if args.port is not None:
+        settings["port"] = args.port
+    if type(settings["port"]) is not int or not 1 <= settings["port"] <= 65535:
+        parser.error("port must be between 1 and 65535")
+    if type(settings["refresh_seconds"]) is not int or settings["refresh_seconds"] < 1:
+        parser.error("refresh_seconds must be a positive integer")
+    server = TrainerServer((settings["host"], settings["port"]), settings)
+    print(f"Listening on {settings['host']}:{server.server_port}", flush=True)
+    print(f"Open: http://127.0.0.1:{server.server_port}/#token={server.token}", flush=True)
+    print("Use an SSH tunnel for remote access. Jobs continue when this server closes.", flush=True)
     def interrupt(signum, frame):
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM, interrupt)
     try:
-        server.serve_forever(poll_interval=0.5)
+        server.serve_forever(poll_interval=.5)
     except KeyboardInterrupt:
         pass
     finally:
-        try:
-            server.trainer.stop()
-        finally:
-            server.server_close()
+        server.server_close()

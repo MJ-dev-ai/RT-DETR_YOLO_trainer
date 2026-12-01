@@ -6,7 +6,7 @@ from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
 from PySide6.QtCore import QMargins, QPointF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (
-    QBoxLayout, QFrame, QHBoxLayout, QHeaderView, QLabel,
+    QBoxLayout, QFrame, QHeaderView, QLabel,
     QTableWidgetItem, QVBoxLayout,
 )
 
@@ -20,25 +20,28 @@ class TrainingDashboard:
     def __init__(self, window):
         self.window = window
         self.cards = {}
-        row = QHBoxLayout()
+        row = window.ui.trainMetricsLayout
+        row.setSpacing(6)
         for key, title in (("test_precision", "PRECISION"), ("test_recall", "RECALL"),
                            ("f1", "F1"), ("map50", "mAP 50")):
             card = QFrame()
-            card.setStyleSheet("QFrame {background:#19231c; border:1px solid #344b3b; border-radius:7px;} QLabel {border:none;}")
+            card.setStyleSheet("QFrame {background:#1b1d22; border:1px solid #343740; border-radius:7px;} QLabel {border:none;}")
             layout = QVBoxLayout(card)
+            layout.setContentsMargins(8, 6, 8, 6)
+            layout.setSpacing(4)
             label = QLabel(title)
-            label.setStyleSheet("color:#8ba292; font-size:11px;")
+            label.setStyleSheet("color:#9a9fac; font-size:12px;")
             value = QLabel("—")
-            value.setStyleSheet("color:#e1f4e7; font-size:23px; font-weight:600;")
+            value.setStyleSheet("color:#eceef3; font-size:23px; font-weight:600;")
             layout.addWidget(label)
             layout.addWidget(value)
             row.addWidget(card)
             self.cards[key] = value
-        window.ui.trainDashboardLayout.insertLayout(2, row)
         window.trainChartsTab.layout().setDirection(QBoxLayout.Direction.LeftToRight)
-        window.trainConsoleGroup.setMaximumHeight(145)
         window.ui.trainDashboardLayout.setStretchFactor(window.trainDashboardTabs, 1)
-        window.trainLossCardTitle.setText("TRAIN TOTAL LOSS")
+        window.trainLossCardTitle.setText("TRAIN LOSS")
+        window.ui.trainMapCardTitle.setText("mAP 50–95")
+        window.ui.trainEtaCardTitle.setText("ETA")
         window.trainLossCardValue.setToolTip("보조·증류 loss를 포함한 전체 학습 loss")
         self.loss = self._chart(window.trainLossChart, "Loss · train / val", [
             (f"{prefix}_loss_{name}", f"{label} {name}", color, prefix == "test_val")
@@ -64,7 +67,7 @@ class TrainingDashboard:
         table.setColumnCount(len(self.columns))
         table.setHorizontalHeaderLabels([title for _, title in self.columns])
         table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        self.reset()
+        self.render(TrainingMetrics([], 0, 0))
 
     def _chart(self, frame, title, definitions, bounded):
         layout = frame.layout()
@@ -76,19 +79,19 @@ class TrainingDashboard:
         chart = QChart()
         chart.setTitle(title)
         chart.setMargins(QMargins(4, 4, 4, 4))
-        chart.setBackgroundBrush(QColor("#0d1410"))
-        chart.setTitleBrush(QColor("#c8dfcf"))
-        chart.legend().setLabelColor(QColor("#c8dfcf"))
+        chart.setBackgroundBrush(QColor("#131519"))
+        chart.setTitleBrush(QColor("#c6cad4"))
+        chart.legend().setLabelColor(QColor("#c6cad4"))
         chart.legend().setAlignment(Qt.AlignmentFlag.AlignBottom)
         x, y = QValueAxis(), QValueAxis()
         x.setTitleText("Epoch")
         x.setLabelFormat("%d")
         y.setLabelFormat("%.2f")
         for axis in (x, y):
-            axis.setLabelsColor(QColor("#9db8a7"))
-            axis.setTitleBrush(QColor("#9db8a7"))
-            axis.setGridLineColor(QColor("#26392d"))
-            axis.setLinePenColor(QColor("#486350"))
+            axis.setLabelsColor(QColor("#a1a7b4"))
+            axis.setTitleBrush(QColor("#a1a7b4"))
+            axis.setGridLineColor(QColor("#2c3039"))
+            axis.setLinePenColor(QColor("#505663"))
         chart.addAxis(x, Qt.AlignmentFlag.AlignBottom)
         chart.addAxis(y, Qt.AlignmentFlag.AlignLeft)
         series = {}
@@ -110,9 +113,6 @@ class TrainingDashboard:
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(view)
         return chart, x, y, series, bounded
-
-    def reset(self):
-        self.render(TrainingMetrics([], 0, 0))
 
     def render(self, metrics: TrainingMetrics) -> None:
         """Render completed epochs; one completed epoch is visible as a point."""

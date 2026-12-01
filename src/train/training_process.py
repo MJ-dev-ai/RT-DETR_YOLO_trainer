@@ -1,5 +1,6 @@
 """Own training process execution without Qt or model imports."""
 import argparse
+import json
 import logging
 import os
 from pathlib import Path
@@ -8,7 +9,7 @@ import subprocess
 import sys
 
 from config import config
-from src.core.training_config import TrainingRun
+from src.core.training_config import RunConfig
 
 
 class TrainingProcess:
@@ -29,8 +30,10 @@ class TrainingProcess:
     def running(self) -> bool:
         return self.process is not None and self.process.poll() is None
 
-    def start(self, run: TrainingRun) -> None:
+    def start(self, run: RunConfig, *, mode: str = "train", detached: bool = False) -> None:
         """Launch the same Python/module command as the Qt application."""
+        if mode not in ("train", "eval"):
+            raise ValueError("Unknown execution mode")
         if self.running or self.stop_process is not None:
             raise ValueError("Training is already running")
         self.output_path = run.params_path.parent / "process_console.log"
@@ -38,14 +41,21 @@ class TrainingProcess:
         self.stop_requested = False
         self.process = None
         env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1",
-                   RTDETR_PROGRESS="1")
+                   RTDETR_PROGRESS="1", MPLBACKEND="Agg")
+        command = [sys.executable, "-u", "-m", "src.train.training_process", "--params",
+                   str(run.params_path), "--dataset", str(run.dataset_path), "--mode", mode]
+        if detached:
+            command += ["--status", str(run.params_path.parent / "process_status.json")]
+            if os.name != "nt":
+                command.insert(0, "nohup")
         with self.output_path.open("wb") as output:
             self.process = subprocess.Popen(
-                [sys.executable, "-u", "-m", "src.train.training_process", "--params",
-                 str(run.params_path), "--dataset", str(run.dataset_path)],
-                cwd=config.ROOT_PATH, env=env, stdin=subprocess.DEVNULL,
+                command,
+                cwd=config.CODE_PATH, env=env, stdin=subprocess.DEVNULL,
                 stdout=output, stderr=subprocess.STDOUT,
                 start_new_session=os.name != "nt",
+                creationflags=(subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS
+                               if detached and os.name == "nt" else 0),
             )
 
     def read_output(self) -> bytes:
@@ -91,17 +101,32 @@ class TrainingProcess:
 
 if __name__ == "__main__":
     # Keep model imports in the training child, out of the UI and spawn workers.
-    from src.core.build_config import build_train_config
-    from src.train.train_rtdetr import train
-
     parser = argparse.ArgumentParser()
     parser.add_argument("--params", required=True)
     parser.add_argument("--dataset", required=True)
+    parser.add_argument("--mode", choices=("train", "eval"), default="train")
+    parser.add_argument("--status", type=Path)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO,
                         format="%(asctime)s [%(levelname)s] %(message)s")
     logger = logging.getLogger("rtdetr.train")
-    cfg = build_train_config(args.params, args.dataset)
-    logger.info("Run: %s", cfg.output_dir)
-    logger.info("Console: %s", cfg.console_file)
-    train(logger, cfg)
+    code = 1
+    try:
+        if args.mode == "train":
+            from src.core.build_config import build_train_config
+            from src.train.train_rtdetr import train
+
+            cfg = build_train_config(args.params, args.dataset)
+            train(logger, cfg)
+        else:
+            from src.core.build_config import build_eval_config
+            from src.eval.eval_rtdetr import eval as run_eval
+
+            cfg = build_eval_config(args.params, args.dataset)
+            run_eval(logger, cfg, Path(cfg.output_dir))
+        code = 0
+    finally:
+        if args.status is not None:
+            temporary = args.status.with_suffix(".tmp")
+            temporary.write_text(json.dumps({"exit_code": code}), encoding="utf-8")
+            temporary.replace(args.status)

@@ -270,7 +270,7 @@ class DetSolver(BaseSolver):
         print('Training time {}'.format(total_time_str))
 
 
-    def val(self, ):
+    def val(self, report_predictions=None):
         self.eval()
 
         module = self.ema.module if self.ema else self.model
@@ -278,7 +278,9 @@ class DetSolver(BaseSolver):
                 self.val_dataloader, self.evaluator, self.device,
                 conf_threshold=self.cfg.val_conf_threshold,
                 iou_threshold=self.cfg.val_match_iou_threshold,
-                console_file=self.cfg.console_file)
+                console_file=self.cfg.console_file,
+                **({"report_predictions": report_predictions}
+                   if report_predictions is not None else {}))
 
         if dist_utils.is_main_process():
             append_line(self.cfg.metrics_file, json.dumps(test_stats))
@@ -286,7 +288,7 @@ class DetSolver(BaseSolver):
         if self.output_dir:
             dist_utils.save_on_master(coco_evaluator.coco_eval["bbox"].eval, self.output_dir / "eval.pth")
 
-        return
+        return test_stats, coco_evaluator
 
 
     def state_dict(self):

@@ -1,3 +1,8 @@
+import argparse
+import json
+import os
+import time
+
 from externals.rtdetrv4.engine.misc.progress import RunProgress
 import torch
 import numpy as np
@@ -139,5 +144,44 @@ class Detector:
         return overlay
 
 
-
-        
+if __name__ == "__main__":
+    if os.name != "nt":
+        os.setsid()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--params", required=True)
+    parser.add_argument("--dataset", required=True)
+    parser.add_argument("--sources", required=True)
+    args = parser.parse_args()
+    cfg = build_predict_config(args.params, args.dataset)
+    detector = Detector(cfg)
+    sources = json.loads(Path(args.sources).read_text(encoding="utf-8"))
+    output = Path(cfg.output_dir)
+    output.mkdir(parents=True, exist_ok=True)
+    failed = False
+    with (output / "predictions.jsonl").open("w", encoding="utf-8") as stream:
+        for index, source in enumerate(sources):
+            record = {"source": source, "index": index}
+            try:
+                started = time.perf_counter()
+                result = detector.predict(source)[0]
+                elapsed_ms = (time.perf_counter() - started) * 1000
+                keep = result["scores"] >= detector.conf_threshold
+                result = {key: values[keep] for key, values in result.items()}
+                overlay = detector.make_overlay(source, result)
+                height, width = overlay.shape[:2]
+                overlay_path = output / f"{index:06d}_{Path(source).stem}.png"
+                Image.fromarray(overlay[..., ::-1]).save(overlay_path)
+                record.update(
+                    overlay=str(overlay_path), width=width, height=height,
+                    elapsed_ms=elapsed_ms, labels=result["labels"].tolist(),
+                    scores=result["scores"].tolist(),
+                    boxes=(result["boxes"] * np.array([width, height, width, height])).tolist(),
+                )
+            except Exception as error:
+                failed = True
+                record["error"] = str(error)
+            line = json.dumps(record, ensure_ascii=False, allow_nan=False)
+            stream.write(line + "\n")
+            stream.flush()
+            print("PREDICTION_RESULT " + line, flush=True)
+    raise SystemExit(1 if failed else 0)

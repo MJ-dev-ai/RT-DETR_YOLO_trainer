@@ -1,0 +1,9 @@
+# Allow the client PC and the Docker host used by the SSH tunnel.
+host: 0.0.0.0
+port: 8080
+allowed_clients: [192.168.0.35, 172.17.0.1]
+refresh_seconds: 30
+# Relative to the project directory. Set '..' if codes/ shares a workspace
+# with datasets/, weights/ and output/. Browser paths stay relative to this root.
+path_root: .
+state_dir: output/web_jobs
