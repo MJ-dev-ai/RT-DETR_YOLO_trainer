@@ -1,0 +1,2945 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ui version="4.0">
+  <class>MainWindow</class>
+  <widget class="QMainWindow" name="MainWindow">
+    <property name="geometry">
+      <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>1480</width>
+        <height>960</height>
+      </rect>
+    </property>
+    <property name="minimumSize">
+      <size>
+        <width>1120</width>
+        <height>760</height>
+      </size>
+    </property>
+    <property name="windowTitle">
+      <string>RT-DETR Studio</string>
+    </property>
+    <widget class="QWidget" name="centralWidget">
+      <layout class="QVBoxLayout" name="mainLayout">
+        <property name="spacing">
+          <number>12</number>
+        </property>
+        <item>
+          <layout class="QHBoxLayout" name="headerLayout">
+            <property name="spacing">
+              <number>12</number>
+            </property>
+            <item>
+              <widget class="QLabel" name="appTitle">
+                <property name="text">
+                  <string>RT-DETR  /  Studio</string>
+                </property>
+              </widget>
+            </item>
+            <item>
+              <widget class="QLabel" name="subtitleLabel">
+                <property name="text">
+                  <string>TRAIN  ·  EVALUATE  ·  PREDICT</string>
+                </property>
+              </widget>
+            </item>
+            <item>
+              <widget class="QLabel" name="globalStatusLabel">
+                <property name="text">
+                  <string>●  대기 중</string>
+                </property>
+              </widget>
+            </item>
+          </layout>
+        </item>
+        <item>
+          <widget class="QGroupBox" name="datasetGroup">
+            <property name="title">
+              <string>공통 데이터셋 · Train / Eval 공유</string>
+            </property>
+            <layout class="QVBoxLayout" name="datasetGroupLayout">
+              <property name="spacing">
+                <number>12</number>
+              </property>
+              <item>
+                <layout class="QHBoxLayout" name="datasetPathLayout">
+                  <property name="spacing">
+                    <number>12</number>
+                  </property>
+                  <item>
+                    <widget class="QLineEdit" name="datasetPathEdit">
+                      <property name="placeholderText">
+                        <string>데이터셋 루트 폴더를 선택하세요</string>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="browseDatasetButton">
+                      <property name="text">
+                        <string>폴더 선택</string>
+                      </property>
+                      <property name="minimumSize">
+                        <size>
+                          <width>0</width>
+                          <height>36</height>
+                        </size>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="rescanDatasetButton">
+                      <property name="text">
+                        <string>Split 다시 찾기</string>
+                      </property>
+                      <property name="minimumSize">
+                        <size>
+                          <width>0</width>
+                          <height>36</height>
+                        </size>
+                      </property>
+                    </widget>
+                  </item>
+                </layout>
+              </item>
+              <item>
+                <layout class="QHBoxLayout" name="datasetSummaryLayout">
+                  <property name="spacing">
+                    <number>12</number>
+                  </property>
+                  <item>
+                    <widget class="QLabel" name="datasetSplitStatusLabel">
+                      <property name="text">
+                        <string>Train —    Val —    Test —</string>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QLabel" name="datasetClassesLabel">
+                      <property name="text">
+                        <string>클래스 —</string>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QLabel" name="datasetAnnotationStatusLabel">
+                      <property name="text">
+                        <string>이미지 / annotation 경로 확인 대기</string>
+                      </property>
+                    </widget>
+                  </item>
+                </layout>
+              </item>
+            </layout>
+          </widget>
+        </item>
+        <item>
+          <widget class="QTabWidget" name="workflowTabs">
+            <property name="currentIndex">
+              <number>0</number>
+            </property>
+            <widget class="QWidget" name="trainTab">
+              <attribute name="title">
+                <string>Train</string>
+              </attribute>
+              <layout class="QVBoxLayout" name="trainTabLayout">
+                <property name="spacing">
+                  <number>12</number>
+                </property>
+                <item>
+                  <widget class="QSplitter" name="trainSplitter">
+                    <property name="orientation">
+                      <enum>Qt::Orientation::Horizontal</enum>
+                    </property>
+                    <widget class="QScrollArea" name="trainSettingsScroll">
+                      <property name="widgetResizable">
+                        <bool>true</bool>
+                      </property>
+                      <property name="minimumSize">
+                        <size>
+                          <width>325</width>
+                          <height>0</height>
+                        </size>
+                      </property>
+                      <property name="maximumSize">
+                        <size>
+                          <width>380</width>
+                          <height>16777215</height>
+                        </size>
+                      </property>
+                      <widget class="QWidget" name="trainSettings">
+                        <layout class="QVBoxLayout" name="trainSettingsLayout">
+                          <property name="spacing">
+                            <number>12</number>
+                          </property>
+                          <item>
+                            <widget class="QGroupBox" name="trainModelGroup">
+                              <property name="title">
+                                <string>모델</string>
+                              </property>
+                              <layout class="QVBoxLayout" name="trainModelGroupLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <layout class="QFormLayout" name="trainModelForm">
+                                    <property name="spacing">
+                                      <number>12</number>
+                                    </property>
+                                    <item row="0" column="0">
+                                      <widget class="QLabel" name="trainBackboneComboLabel">
+                                        <property name="text">
+                                          <string>Backbone</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="0" column="1">
+                                      <widget class="QComboBox" name="trainBackboneCombo">
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b0</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b1</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b2</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b3</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b4</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b5</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b6</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>presnet18</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>presnet34</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>presnet50</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>presnet101</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cspresnet_s</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cspresnet_m</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cspresnet_l</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cspresnet_x</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cspdarknet</string>
+                                          </property>
+                                        </item>
+                                      </widget>
+                                    </item>
+                                    <item row="1" column="0">
+                                      <widget class="QLabel" name="trainTeacherComboLabel">
+                                        <property name="text">
+                                          <string>Teacher</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="1" column="1">
+                                      <widget class="QComboBox" name="trainTeacherCombo">
+                                        <item>
+                                          <property name="text">
+                                            <string>dinov3_vitb16</string>
+                                          </property>
+                                        </item>
+                                      </widget>
+                                    </item>
+                                    <item row="2" column="0">
+                                      <widget class="QLabel" name="trainWeightModeComboLabel">
+                                        <property name="text">
+                                          <string>초기화</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="2" column="1">
+                                      <widget class="QComboBox" name="trainWeightModeCombo">
+                                        <item>
+                                          <property name="text">
+                                            <string>처음부터 학습</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>기본 가중치 다운로드</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>체크포인트에서 재개</string>
+                                          </property>
+                                        </item>
+                                      </widget>
+                                    </item>
+                                  </layout>
+                                </item>
+                                <item>
+                                  <widget class="QLineEdit" name="trainWeightsEdit">
+                                    <property name="placeholderText">
+                                      <string>가중치 / resume 체크포인트 경로</string>
+                                    </property>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <widget class="QPushButton" name="trainBrowseWeightsButton">
+                                    <property name="text">
+                                      <string>가중치 선택</string>
+                                    </property>
+                                    <property name="minimumSize">
+                                      <size>
+                                        <width>0</width>
+                                        <height>36</height>
+                                      </size>
+                                    </property>
+                                  </widget>
+                                </item>
+                              </layout>
+                            </widget>
+                          </item>
+                          <item>
+                            <widget class="QGroupBox" name="trainParametersGroup">
+                              <property name="title">
+                                <string>학습 파라미터</string>
+                              </property>
+                              <layout class="QVBoxLayout" name="trainParametersGroupLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <layout class="QFormLayout" name="trainParametersForm">
+                                    <property name="spacing">
+                                      <number>12</number>
+                                    </property>
+                                    <item row="0" column="0">
+                                      <widget class="QLabel" name="trainEpochsSpinLabel">
+                                        <property name="text">
+                                          <string>Epochs</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="0" column="1">
+                                      <widget class="QSpinBox" name="trainEpochsSpin">
+                                        <property name="minimum">
+                                          <number>0</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <number>10000</number>
+                                        </property>
+                                        <property name="value">
+                                          <number>70</number>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="1" column="0">
+                                      <widget class="QLabel" name="trainBatchSpinLabel">
+                                        <property name="text">
+                                          <string>Batch</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="1" column="1">
+                                      <widget class="QSpinBox" name="trainBatchSpin">
+                                        <property name="minimum">
+                                          <number>0</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <number>10000</number>
+                                        </property>
+                                        <property name="value">
+                                          <number>16</number>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="2" column="0">
+                                      <widget class="QLabel" name="trainWorkersSpinLabel">
+                                        <property name="text">
+                                          <string>Workers</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="2" column="1">
+                                      <widget class="QSpinBox" name="trainWorkersSpin">
+                                        <property name="minimum">
+                                          <number>0</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <number>10000</number>
+                                        </property>
+                                        <property name="value">
+                                          <number>4</number>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="3" column="0">
+                                      <widget class="QLabel" name="trainImageSizeSpinLabel">
+                                        <property name="text">
+                                          <string>Image size</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="3" column="1">
+                                      <widget class="QSpinBox" name="trainImageSizeSpin">
+                                        <property name="minimum">
+                                          <number>0</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <number>10000</number>
+                                        </property>
+                                        <property name="value">
+                                          <number>544</number>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="4" column="0">
+                                      <widget class="QLabel" name="trainSeedSpinLabel">
+                                        <property name="text">
+                                          <string>Seed</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="4" column="1">
+                                      <widget class="QSpinBox" name="trainSeedSpin">
+                                        <property name="minimum">
+                                          <number>0</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <number>10000</number>
+                                        </property>
+                                        <property name="value">
+                                          <number>42</number>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="5" column="0">
+                                      <widget class="QLabel" name="trainDeviceComboLabel">
+                                        <property name="text">
+                                          <string>Device</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="5" column="1">
+                                      <widget class="QComboBox" name="trainDeviceCombo">
+                                        <item>
+                                          <property name="text">
+                                            <string>cuda:0</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cpu</string>
+                                          </property>
+                                        </item>
+                                      </widget>
+                                    </item>
+                                    <item row="6" column="0">
+                                      <widget class="QLabel" name="trainOptimizerComboLabel">
+                                        <property name="text">
+                                          <string>Optimizer</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="6" column="1">
+                                      <widget class="QComboBox" name="trainOptimizerCombo">
+                                        <item>
+                                          <property name="text">
+                                            <string>AdamW</string>
+                                          </property>
+                                        </item>
+                                      </widget>
+                                    </item>
+                                    <item row="7" column="0">
+                                      <widget class="QLabel" name="trainLrSpinLabel">
+                                        <property name="text">
+                                          <string>Learning rate</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="7" column="1">
+                                      <widget class="QDoubleSpinBox" name="trainLrSpin">
+                                        <property name="decimals">
+                                          <number>4</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <double>1.0</double>
+                                        </property>
+                                        <property name="singleStep">
+                                          <double>0.0001</double>
+                                        </property>
+                                        <property name="value">
+                                          <double>0.0004</double>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="8" column="0">
+                                      <widget class="QLabel" name="trainBackboneLrSpinLabel">
+                                        <property name="text">
+                                          <string>Backbone LR</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="8" column="1">
+                                      <widget class="QDoubleSpinBox" name="trainBackboneLrSpin">
+                                        <property name="decimals">
+                                          <number>4</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <double>1.0</double>
+                                        </property>
+                                        <property name="singleStep">
+                                          <double>0.0001</double>
+                                        </property>
+                                        <property name="value">
+                                          <double>0.0002</double>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="9" column="0">
+                                      <widget class="QLabel" name="trainWeightDecaySpinLabel">
+                                        <property name="text">
+                                          <string>Weight decay</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="9" column="1">
+                                      <widget class="QDoubleSpinBox" name="trainWeightDecaySpin">
+                                        <property name="decimals">
+                                          <number>4</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <double>1.0</double>
+                                        </property>
+                                        <property name="singleStep">
+                                          <double>0.0001</double>
+                                        </property>
+                                        <property name="value">
+                                          <double>0.0001</double>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="10" column="0">
+                                      <widget class="QLabel" name="trainSchedulerComboLabel">
+                                        <property name="text">
+                                          <string>Scheduler</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="10" column="1">
+                                      <widget class="QComboBox" name="trainSchedulerCombo">
+                                        <item>
+                                          <property name="text">
+                                            <string>cosine</string>
+                                          </property>
+                                        </item>
+                                      </widget>
+                                    </item>
+                                    <item row="11" column="0">
+                                      <widget class="QLabel" name="trainWarmupSpinLabel">
+                                        <property name="text">
+                                          <string>Warmup steps</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="11" column="1">
+                                      <widget class="QSpinBox" name="trainWarmupSpin">
+                                        <property name="minimum">
+                                          <number>0</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <number>10000</number>
+                                        </property>
+                                        <property name="value">
+                                          <number>2000</number>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                  </layout>
+                                </item>
+                                <item>
+                                  <layout class="QHBoxLayout" name="trainFlagsLayout">
+                                    <property name="spacing">
+                                      <number>12</number>
+                                    </property>
+                                    <item>
+                                      <widget class="QCheckBox" name="trainAmpCheck">
+                                        <property name="text">
+                                          <string>AMP</string>
+                                        </property>
+                                        <property name="checked">
+                                          <bool>true</bool>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item>
+                                      <widget class="QCheckBox" name="trainEmaCheck">
+                                        <property name="text">
+                                          <string>EMA</string>
+                                        </property>
+                                        <property name="checked">
+                                          <bool>true</bool>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item>
+                                      <widget class="QCheckBox" name="trainAugmentationCheck">
+                                        <property name="text">
+                                          <string>Augmentation</string>
+                                        </property>
+                                        <property name="checked">
+                                          <bool>true</bool>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                  </layout>
+                                </item>
+                                <item>
+                                  <widget class="QPushButton" name="trainAdvancedButton">
+                                    <property name="text">
+                                      <string>증강 · 고급 설정…</string>
+                                    </property>
+                                    <property name="minimumSize">
+                                      <size>
+                                        <width>0</width>
+                                        <height>36</height>
+                                      </size>
+                                    </property>
+                                  </widget>
+                                </item>
+                              </layout>
+                            </widget>
+                          </item>
+                          <item>
+                            <widget class="QGroupBox" name="trainOutputGroup">
+                              <property name="title">
+                                <string>실행 저장</string>
+                              </property>
+                              <layout class="QVBoxLayout" name="trainOutputGroupLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <widget class="QLineEdit" name="trainRunNameEdit">
+                                    <property name="placeholderText">
+                                      <string>실행 이름 · 비우면 자동 생성</string>
+                                    </property>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <widget class="QLineEdit" name="trainRunsEdit">
+                                    <property name="placeholderText">
+                                      <string>결과 폴더</string>
+                                    </property>
+                                    <property name="text">
+                                      <string>output/train/run/</string>
+                                    </property>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <widget class="QLineEdit" name="trainLogsEdit">
+                                    <property name="placeholderText">
+                                      <string>로그 폴더</string>
+                                    </property>
+                                    <property name="text">
+                                      <string>output/train/log/</string>
+                                    </property>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <widget class="QPushButton" name="trainOutputBrowseButton">
+                                    <property name="text">
+                                      <string>저장 폴더 선택</string>
+                                    </property>
+                                    <property name="minimumSize">
+                                      <size>
+                                        <width>0</width>
+                                        <height>36</height>
+                                      </size>
+                                    </property>
+                                  </widget>
+                                </item>
+                              </layout>
+                            </widget>
+                          </item>
+                          <item>
+                            <spacer name="trainControlsSpace">
+                              <property name="orientation">
+                                <enum>Qt::Orientation::Vertical</enum>
+                              </property>
+                              <property name="sizeHint">
+                                <size>
+                                  <width>20</width>
+                                  <height>20</height>
+                                </size>
+                              </property>
+                            </spacer>
+                          </item>
+                        </layout>
+                      </widget>
+                    </widget>
+                    <widget class="QWidget" name="trainDashboard">
+                      <layout class="QVBoxLayout" name="trainDashboardLayout">
+                        <property name="spacing">
+                          <number>12</number>
+                        </property>
+                        <item>
+                          <layout class="QHBoxLayout" name="trainActionsLayout">
+                            <item>
+                              <widget class="QPushButton" name="trainRunButton">
+                                <property name="text">
+                                  <string>▶  Run training</string>
+                                </property>
+                                <property name="minimumSize">
+                                  <size>
+                                    <width>0</width>
+                                    <height>36</height>
+                                  </size>
+                                </property>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QPushButton" name="trainStopButton">
+                                <property name="text">
+                                  <string>중지</string>
+                                </property>
+                                <property name="minimumSize">
+                                  <size>
+                                    <width>0</width>
+                                    <height>36</height>
+                                  </size>
+                                </property>
+                                <property name="enabled">
+                                  <bool>false</bool>
+                                </property>
+                              </widget>
+                            </item>
+                          </layout>
+                        </item>
+                        <item>
+                          <layout class="QHBoxLayout" name="trainMetricsLayout">
+                            <property name="spacing">
+                              <number>12</number>
+                            </property>
+                            <item>
+                              <widget class="QFrame" name="trainEpochCard">
+                                <layout class="QVBoxLayout" name="trainEpochCardLayout">
+                                  <property name="spacing">
+                                    <number>12</number>
+                                  </property>
+                                  <item>
+                                    <widget class="QLabel" name="trainEpochCardTitle">
+                                      <property name="text">
+                                        <string>EPOCH</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <widget class="QLabel" name="trainEpochCardValue">
+                                      <property name="text">
+                                        <string>—</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                </layout>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QFrame" name="trainLossCard">
+                                <layout class="QVBoxLayout" name="trainLossCardLayout">
+                                  <property name="spacing">
+                                    <number>12</number>
+                                  </property>
+                                  <item>
+                                    <widget class="QLabel" name="trainLossCardTitle">
+                                      <property name="text">
+                                        <string>TRAIN LOSS</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <widget class="QLabel" name="trainLossCardValue">
+                                      <property name="text">
+                                        <string>—</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                </layout>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QFrame" name="trainMapCard">
+                                <layout class="QVBoxLayout" name="trainMapCardLayout">
+                                  <property name="spacing">
+                                    <number>12</number>
+                                  </property>
+                                  <item>
+                                    <widget class="QLabel" name="trainMapCardTitle">
+                                      <property name="text">
+                                        <string>VAL mAP 50–95</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <widget class="QLabel" name="trainMapCardValue">
+                                      <property name="text">
+                                        <string>—</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                </layout>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QFrame" name="trainEtaCard">
+                                <layout class="QVBoxLayout" name="trainEtaCardLayout">
+                                  <property name="spacing">
+                                    <number>12</number>
+                                  </property>
+                                  <item>
+                                    <widget class="QLabel" name="trainEtaCardTitle">
+                                      <property name="text">
+                                        <string>남은 시간</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <widget class="QLabel" name="trainEtaCardValue">
+                                      <property name="text">
+                                        <string>—</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                </layout>
+                              </widget>
+                            </item>
+                          </layout>
+                        </item>
+                        <item>
+                          <widget class="QProgressBar" name="trainProgressBar">
+                            <property name="value">
+                              <number>0</number>
+                            </property>
+                            <property name="format">
+                              <string>학습 대기</string>
+                            </property>
+                          </widget>
+                        </item>
+                        <item>
+                          <widget class="QTabWidget" name="trainDashboardTabs">
+                            <widget class="QWidget" name="trainChartsTab">
+                              <attribute name="title">
+                                <string>Loss / Metrics</string>
+                              </attribute>
+                              <layout class="QVBoxLayout" name="trainChartsTabLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <widget class="QFrame" name="trainLossChart">
+                                    <layout class="QVBoxLayout" name="trainLossChartLayout">
+                                      <property name="spacing">
+                                        <number>12</number>
+                                      </property>
+                                      <item>
+                                        <spacer name="trainLossChartTopSpace">
+                                          <property name="orientation">
+                                            <enum>Qt::Orientation::Vertical</enum>
+                                          </property>
+                                          <property name="sizeHint">
+                                            <size>
+                                              <width>20</width>
+                                              <height>20</height>
+                                            </size>
+                                          </property>
+                                        </spacer>
+                                      </item>
+                                      <item>
+                                        <widget class="QLabel" name="trainLossChartTitle">
+                                          <property name="text">
+                                            <string>Training &amp; validation loss</string>
+                                          </property>
+                                          <property name="alignment">
+                                            <set>Qt::AlignmentFlag::AlignCenter</set>
+                                          </property>
+                                        </widget>
+                                      </item>
+                                      <item>
+                                        <widget class="QLabel" name="trainLossChartHint">
+                                          <property name="text">
+                                            <string>epoch별 mal · bbox · giou 추이가 표시됩니다</string>
+                                          </property>
+                                          <property name="alignment">
+                                            <set>Qt::AlignmentFlag::AlignCenter</set>
+                                          </property>
+                                          <property name="wordWrap">
+                                            <bool>true</bool>
+                                          </property>
+                                        </widget>
+                                      </item>
+                                      <item>
+                                        <spacer name="trainLossChartBottomSpace">
+                                          <property name="orientation">
+                                            <enum>Qt::Orientation::Vertical</enum>
+                                          </property>
+                                          <property name="sizeHint">
+                                            <size>
+                                              <width>20</width>
+                                              <height>20</height>
+                                            </size>
+                                          </property>
+                                        </spacer>
+                                      </item>
+                                    </layout>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <widget class="QFrame" name="trainMetricsChart">
+                                    <layout class="QVBoxLayout" name="trainMetricsChartLayout">
+                                      <property name="spacing">
+                                        <number>12</number>
+                                      </property>
+                                      <item>
+                                        <spacer name="trainMetricsChartTopSpace">
+                                          <property name="orientation">
+                                            <enum>Qt::Orientation::Vertical</enum>
+                                          </property>
+                                          <property name="sizeHint">
+                                            <size>
+                                              <width>20</width>
+                                              <height>20</height>
+                                            </size>
+                                          </property>
+                                        </spacer>
+                                      </item>
+                                      <item>
+                                        <widget class="QLabel" name="trainMetricsChartTitle">
+                                          <property name="text">
+                                            <string>Validation metrics</string>
+                                          </property>
+                                          <property name="alignment">
+                                            <set>Qt::AlignmentFlag::AlignCenter</set>
+                                          </property>
+                                        </widget>
+                                      </item>
+                                      <item>
+                                        <widget class="QLabel" name="trainMetricsChartHint">
+                                          <property name="text">
+                                            <string>mAP · Precision · Recall 추이가 표시됩니다</string>
+                                          </property>
+                                          <property name="alignment">
+                                            <set>Qt::AlignmentFlag::AlignCenter</set>
+                                          </property>
+                                          <property name="wordWrap">
+                                            <bool>true</bool>
+                                          </property>
+                                        </widget>
+                                      </item>
+                                      <item>
+                                        <spacer name="trainMetricsChartBottomSpace">
+                                          <property name="orientation">
+                                            <enum>Qt::Orientation::Vertical</enum>
+                                          </property>
+                                          <property name="sizeHint">
+                                            <size>
+                                              <width>20</width>
+                                              <height>20</height>
+                                            </size>
+                                          </property>
+                                        </spacer>
+                                      </item>
+                                    </layout>
+                                  </widget>
+                                </item>
+                              </layout>
+                            </widget>
+                            <widget class="QWidget" name="trainHistoryTab">
+                              <attribute name="title">
+                                <string>Epoch 기록</string>
+                              </attribute>
+                              <layout class="QVBoxLayout" name="trainHistoryTabLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <widget class="QTableWidget" name="trainHistoryTable">
+                                    <property name="alternatingRowColors">
+                                      <bool>true</bool>
+                                    </property>
+                                    <property name="editTriggers">
+                                      <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+                                    </property>
+                                    <property name="selectionBehavior">
+                                      <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+                                    </property>
+                                    <property name="rowCount">
+                                      <number>0</number>
+                                    </property>
+                                    <property name="columnCount">
+                                      <number>9</number>
+                                    </property>
+                                    <column>
+                                      <property name="text">
+                                        <string>Epoch</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>mal</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>bbox</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>giou</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>Val loss</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>mAP 50–95</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>Precision</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>Recall</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>LR</string>
+                                      </property>
+                                    </column>
+                                    <attribute name="horizontalHeaderStretchLastSection">
+                                      <bool>true</bool>
+                                    </attribute>
+                                    <attribute name="verticalHeaderVisible">
+                                      <bool>false</bool>
+                                    </attribute>
+                                  </widget>
+                                </item>
+                              </layout>
+                            </widget>
+                            <widget class="QWidget" name="trainConfigTab">
+                              <attribute name="title">
+                                <string>실행 설정</string>
+                              </attribute>
+                              <layout class="QVBoxLayout" name="trainConfigTabLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <widget class="QPlainTextEdit" name="trainConfigPreview">
+                                    <property name="readOnly">
+                                      <bool>true</bool>
+                                    </property>
+                                    <property name="placeholderText">
+                                      <string>실행 시 확정된 설정이 표시됩니다.</string>
+                                    </property>
+                                  </widget>
+                                </item>
+                              </layout>
+                            </widget>
+                          </widget>
+                        </item>
+                        <item>
+                          <widget class="QGroupBox" name="trainConsoleGroup">
+                            <property name="title">
+                              <string>Run console</string>
+                            </property>
+                            <layout class="QVBoxLayout" name="trainConsoleGroupLayout">
+                              <property name="spacing">
+                                <number>12</number>
+                              </property>
+                              <item>
+                                <widget class="QPlainTextEdit" name="trainConsoleEdit">
+                                  <property name="readOnly">
+                                    <bool>true</bool>
+                                  </property>
+                                  <property name="placeholderText">
+                                    <string>학습을 시작하면 실행 로그가 표시됩니다.</string>
+                                  </property>
+                                  <property name="minimumSize">
+                                    <size>
+                                      <width>0</width>
+                                      <height>115</height>
+                                    </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                    <size>
+                                      <width>16777215</width>
+                                      <height>165</height>
+                                    </size>
+                                  </property>
+                                </widget>
+                              </item>
+                            </layout>
+                            <property name="maximumSize">
+                              <size>
+                                <width>16777215</width>
+                                <height>200</height>
+                              </size>
+                            </property>
+                          </widget>
+                        </item>
+                      </layout>
+                    </widget>
+                  </widget>
+                </item>
+              </layout>
+            </widget>
+            <widget class="QWidget" name="evalTab">
+              <attribute name="title">
+                <string>Eval</string>
+              </attribute>
+              <layout class="QVBoxLayout" name="evalTabLayout">
+                <property name="spacing">
+                  <number>12</number>
+                </property>
+                <item>
+                  <widget class="QSplitter" name="evalSplitter">
+                    <property name="orientation">
+                      <enum>Qt::Orientation::Horizontal</enum>
+                    </property>
+                    <widget class="QScrollArea" name="evalSettingsScroll">
+                      <property name="widgetResizable">
+                        <bool>true</bool>
+                      </property>
+                      <property name="minimumSize">
+                        <size>
+                          <width>325</width>
+                          <height>0</height>
+                        </size>
+                      </property>
+                      <property name="maximumSize">
+                        <size>
+                          <width>380</width>
+                          <height>16777215</height>
+                        </size>
+                      </property>
+                      <widget class="QWidget" name="evalSettings">
+                        <layout class="QVBoxLayout" name="evalSettingsLayout">
+                          <property name="spacing">
+                            <number>12</number>
+                          </property>
+                          <item>
+                            <widget class="QGroupBox" name="evalModelGroup">
+                              <property name="title">
+                                <string>평가 모델</string>
+                              </property>
+                              <layout class="QVBoxLayout" name="evalModelGroupLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <widget class="QLineEdit" name="evalWeightsEdit">
+                                    <property name="placeholderText">
+                                      <string>학습된 체크포인트 경로</string>
+                                    </property>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <widget class="QPushButton" name="evalBrowseWeightsButton">
+                                    <property name="text">
+                                      <string>체크포인트 선택</string>
+                                    </property>
+                                    <property name="minimumSize">
+                                      <size>
+                                        <width>0</width>
+                                        <height>36</height>
+                                      </size>
+                                    </property>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <layout class="QFormLayout" name="evalModelForm">
+                                    <property name="spacing">
+                                      <number>12</number>
+                                    </property>
+                                    <item row="0" column="0">
+                                      <widget class="QLabel" name="evalBackboneComboLabel">
+                                        <property name="text">
+                                          <string>Backbone</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="0" column="1">
+                                      <widget class="QComboBox" name="evalBackboneCombo">
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b0</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b1</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b2</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b3</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b4</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b5</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b6</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>presnet18</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>presnet34</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>presnet50</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>presnet101</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cspresnet_s</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cspresnet_m</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cspresnet_l</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cspresnet_x</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cspdarknet</string>
+                                          </property>
+                                        </item>
+                                      </widget>
+                                    </item>
+                                  </layout>
+                                </item>
+                              </layout>
+                            </widget>
+                          </item>
+                          <item>
+                            <widget class="QGroupBox" name="evalParametersGroup">
+                              <property name="title">
+                                <string>평가 파라미터</string>
+                              </property>
+                              <layout class="QVBoxLayout" name="evalParametersGroupLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <layout class="QFormLayout" name="evalParametersForm">
+                                    <property name="spacing">
+                                      <number>12</number>
+                                    </property>
+                                    <item row="0" column="0">
+                                      <widget class="QLabel" name="evalSplitComboLabel">
+                                        <property name="text">
+                                          <string>Dataset split</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="0" column="1">
+                                      <widget class="QComboBox" name="evalSplitCombo">
+                                        <item>
+                                          <property name="text">
+                                            <string>데이터셋 선택 후 표시</string>
+                                          </property>
+                                        </item>
+                                        <property name="enabled">
+                                          <bool>false</bool>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="1" column="0">
+                                      <widget class="QLabel" name="evalBatchSpinLabel">
+                                        <property name="text">
+                                          <string>Batch</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="1" column="1">
+                                      <widget class="QSpinBox" name="evalBatchSpin">
+                                        <property name="minimum">
+                                          <number>0</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <number>10000</number>
+                                        </property>
+                                        <property name="value">
+                                          <number>8</number>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="2" column="0">
+                                      <widget class="QLabel" name="evalWorkersSpinLabel">
+                                        <property name="text">
+                                          <string>Workers</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="2" column="1">
+                                      <widget class="QSpinBox" name="evalWorkersSpin">
+                                        <property name="minimum">
+                                          <number>0</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <number>10000</number>
+                                        </property>
+                                        <property name="value">
+                                          <number>4</number>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="3" column="0">
+                                      <widget class="QLabel" name="evalImageSizeSpinLabel">
+                                        <property name="text">
+                                          <string>Image size</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="3" column="1">
+                                      <widget class="QSpinBox" name="evalImageSizeSpin">
+                                        <property name="minimum">
+                                          <number>0</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <number>10000</number>
+                                        </property>
+                                        <property name="value">
+                                          <number>544</number>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="4" column="0">
+                                      <widget class="QLabel" name="evalSeedSpinLabel">
+                                        <property name="text">
+                                          <string>Seed</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="4" column="1">
+                                      <widget class="QSpinBox" name="evalSeedSpin">
+                                        <property name="minimum">
+                                          <number>0</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <number>10000</number>
+                                        </property>
+                                        <property name="value">
+                                          <number>42</number>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="5" column="0">
+                                      <widget class="QLabel" name="evalDeviceComboLabel">
+                                        <property name="text">
+                                          <string>Device</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="5" column="1">
+                                      <widget class="QComboBox" name="evalDeviceCombo">
+                                        <item>
+                                          <property name="text">
+                                            <string>cuda:0</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cpu</string>
+                                          </property>
+                                        </item>
+                                      </widget>
+                                    </item>
+                                    <item row="6" column="0">
+                                      <widget class="QLabel" name="evalConfSpinLabel">
+                                        <property name="text">
+                                          <string>Conf threshold</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="6" column="1">
+                                      <widget class="QDoubleSpinBox" name="evalConfSpin">
+                                        <property name="decimals">
+                                          <number>4</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <double>1.0</double>
+                                        </property>
+                                        <property name="singleStep">
+                                          <double>0.0001</double>
+                                        </property>
+                                        <property name="value">
+                                          <double>0.5</double>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="7" column="0">
+                                      <widget class="QLabel" name="evalIouSpinLabel">
+                                        <property name="text">
+                                          <string>Match IoU</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="7" column="1">
+                                      <widget class="QDoubleSpinBox" name="evalIouSpin">
+                                        <property name="decimals">
+                                          <number>4</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <double>1.0</double>
+                                        </property>
+                                        <property name="singleStep">
+                                          <double>0.0001</double>
+                                        </property>
+                                        <property name="value">
+                                          <double>0.5</double>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                  </layout>
+                                </item>
+                                <item>
+                                  <widget class="QLabel" name="evalThresholdHint">
+                                    <property name="text">
+                                      <string>Conf / IoU는 고정 임계값 P·R 및 confusion matrix 기준입니다.</string>
+                                    </property>
+                                    <property name="wordWrap">
+                                      <bool>true</bool>
+                                    </property>
+                                  </widget>
+                                </item>
+                              </layout>
+                            </widget>
+                          </item>
+                          <item>
+                            <widget class="QGroupBox" name="evalOutputGroup">
+                              <property name="title">
+                                <string>결과 저장</string>
+                              </property>
+                              <layout class="QVBoxLayout" name="evalOutputGroupLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <widget class="QLineEdit" name="evalRunNameEdit">
+                                    <property name="placeholderText">
+                                      <string>실행 이름 · 비우면 자동 생성</string>
+                                    </property>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <widget class="QLineEdit" name="evalRunsEdit">
+                                    <property name="placeholderText">
+                                      <string>결과 폴더</string>
+                                    </property>
+                                    <property name="text">
+                                      <string>output/eval/run/</string>
+                                    </property>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <widget class="QLineEdit" name="evalLogsEdit">
+                                    <property name="placeholderText">
+                                      <string>로그 폴더</string>
+                                    </property>
+                                    <property name="text">
+                                      <string>output/eval/log/</string>
+                                    </property>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <widget class="QPushButton" name="evalOutputBrowseButton">
+                                    <property name="text">
+                                      <string>저장 폴더 선택</string>
+                                    </property>
+                                    <property name="minimumSize">
+                                      <size>
+                                        <width>0</width>
+                                        <height>36</height>
+                                      </size>
+                                    </property>
+                                  </widget>
+                                </item>
+                              </layout>
+                            </widget>
+                          </item>
+                          <item>
+                            <widget class="QPushButton" name="evalExportButton">
+                              <property name="text">
+                                <string>성능표 / 그래프 내보내기</string>
+                              </property>
+                              <property name="minimumSize">
+                                <size>
+                                  <width>0</width>
+                                  <height>36</height>
+                                </size>
+                              </property>
+                            </widget>
+                          </item>
+                          <item>
+                            <spacer name="evalControlsSpace">
+                              <property name="orientation">
+                                <enum>Qt::Orientation::Vertical</enum>
+                              </property>
+                              <property name="sizeHint">
+                                <size>
+                                  <width>20</width>
+                                  <height>20</height>
+                                </size>
+                              </property>
+                            </spacer>
+                          </item>
+                        </layout>
+                      </widget>
+                    </widget>
+                    <widget class="QWidget" name="evalDashboard">
+                      <layout class="QVBoxLayout" name="evalDashboardLayout">
+                        <property name="spacing">
+                          <number>12</number>
+                        </property>
+                        <item>
+                          <layout class="QHBoxLayout" name="evalActionsLayout">
+                            <item>
+                              <widget class="QPushButton" name="evalRunButton">
+                                <property name="text">
+                                  <string>▶  Run evaluation</string>
+                                </property>
+                                <property name="minimumSize">
+                                  <size>
+                                    <width>0</width>
+                                    <height>36</height>
+                                  </size>
+                                </property>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QPushButton" name="evalStopButton">
+                                <property name="text">
+                                  <string>중지</string>
+                                </property>
+                                <property name="minimumSize">
+                                  <size>
+                                    <width>0</width>
+                                    <height>36</height>
+                                  </size>
+                                </property>
+                                <property name="enabled">
+                                  <bool>false</bool>
+                                </property>
+                              </widget>
+                            </item>
+                          </layout>
+                        </item>
+                        <item>
+                          <layout class="QHBoxLayout" name="evalMetricsLayout">
+                            <property name="spacing">
+                              <number>12</number>
+                            </property>
+                            <item>
+                              <widget class="QFrame" name="evalMapCard">
+                                <layout class="QVBoxLayout" name="evalMapCardLayout">
+                                  <property name="spacing">
+                                    <number>12</number>
+                                  </property>
+                                  <item>
+                                    <widget class="QLabel" name="evalMapCardTitle">
+                                      <property name="text">
+                                        <string>mAP 50–95</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <widget class="QLabel" name="evalMapCardValue">
+                                      <property name="text">
+                                        <string>—</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                </layout>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QFrame" name="evalPrecisionCard">
+                                <layout class="QVBoxLayout" name="evalPrecisionCardLayout">
+                                  <property name="spacing">
+                                    <number>12</number>
+                                  </property>
+                                  <item>
+                                    <widget class="QLabel" name="evalPrecisionCardTitle">
+                                      <property name="text">
+                                        <string>PRECISION</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <widget class="QLabel" name="evalPrecisionCardValue">
+                                      <property name="text">
+                                        <string>—</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                </layout>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QFrame" name="evalRecallCard">
+                                <layout class="QVBoxLayout" name="evalRecallCardLayout">
+                                  <property name="spacing">
+                                    <number>12</number>
+                                  </property>
+                                  <item>
+                                    <widget class="QLabel" name="evalRecallCardTitle">
+                                      <property name="text">
+                                        <string>RECALL</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <widget class="QLabel" name="evalRecallCardValue">
+                                      <property name="text">
+                                        <string>—</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                </layout>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QFrame" name="evalF1Card">
+                                <layout class="QVBoxLayout" name="evalF1CardLayout">
+                                  <property name="spacing">
+                                    <number>12</number>
+                                  </property>
+                                  <item>
+                                    <widget class="QLabel" name="evalF1CardTitle">
+                                      <property name="text">
+                                        <string>F1</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <widget class="QLabel" name="evalF1CardValue">
+                                      <property name="text">
+                                        <string>—</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                </layout>
+                              </widget>
+                            </item>
+                          </layout>
+                        </item>
+                        <item>
+                          <widget class="QProgressBar" name="evalProgressBar">
+                            <property name="value">
+                              <number>0</number>
+                            </property>
+                            <property name="format">
+                              <string>평가 대기</string>
+                            </property>
+                          </widget>
+                        </item>
+                        <item>
+                          <widget class="QTabWidget" name="evalDashboardTabs">
+                            <widget class="QWidget" name="evalPerformanceTab">
+                              <attribute name="title">
+                                <string>성능표</string>
+                              </attribute>
+                              <layout class="QVBoxLayout" name="evalPerformanceTabLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <widget class="QTableWidget" name="evalPerformanceTable">
+                                    <property name="alternatingRowColors">
+                                      <bool>true</bool>
+                                    </property>
+                                    <property name="editTriggers">
+                                      <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+                                    </property>
+                                    <property name="selectionBehavior">
+                                      <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+                                    </property>
+                                    <property name="rowCount">
+                                      <number>0</number>
+                                    </property>
+                                    <property name="columnCount">
+                                      <number>8</number>
+                                    </property>
+                                    <column>
+                                      <property name="text">
+                                        <string>Class</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>Images</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>Instances</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>Precision</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>Recall</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>F1</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>AP50</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>AP50–95</string>
+                                      </property>
+                                    </column>
+                                    <attribute name="horizontalHeaderStretchLastSection">
+                                      <bool>true</bool>
+                                    </attribute>
+                                    <attribute name="verticalHeaderVisible">
+                                      <bool>false</bool>
+                                    </attribute>
+                                  </widget>
+                                </item>
+                              </layout>
+                            </widget>
+                            <widget class="QWidget" name="evalCurvesTab">
+                              <attribute name="title">
+                                <string>Curves</string>
+                              </attribute>
+                              <layout class="QVBoxLayout" name="evalCurvesTabLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <layout class="QHBoxLayout" name="evalCurveSelectorLayout">
+                                    <property name="spacing">
+                                      <number>12</number>
+                                    </property>
+                                    <item>
+                                      <widget class="QComboBox" name="evalCurveTypeCombo">
+                                        <item>
+                                          <property name="text">
+                                            <string>PR curve</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>Precision–Confidence</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>Recall–Confidence</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>F1–Confidence</string>
+                                          </property>
+                                        </item>
+                                      </widget>
+                                    </item>
+                                    <item>
+                                      <widget class="QComboBox" name="evalCurveClassCombo">
+                                        <item>
+                                          <property name="text">
+                                            <string>전체 클래스</string>
+                                          </property>
+                                        </item>
+                                      </widget>
+                                    </item>
+                                  </layout>
+                                </item>
+                                <item>
+                                  <widget class="QFrame" name="evalCurveCanvas">
+                                    <layout class="QVBoxLayout" name="evalCurveCanvasLayout">
+                                      <property name="spacing">
+                                        <number>12</number>
+                                      </property>
+                                      <item>
+                                        <spacer name="evalCurveCanvasTopSpace">
+                                          <property name="orientation">
+                                            <enum>Qt::Orientation::Vertical</enum>
+                                          </property>
+                                          <property name="sizeHint">
+                                            <size>
+                                              <width>20</width>
+                                              <height>20</height>
+                                            </size>
+                                          </property>
+                                        </spacer>
+                                      </item>
+                                      <item>
+                                        <widget class="QLabel" name="evalCurveCanvasTitle">
+                                          <property name="text">
+                                            <string>Evaluation curves</string>
+                                          </property>
+                                          <property name="alignment">
+                                            <set>Qt::AlignmentFlag::AlignCenter</set>
+                                          </property>
+                                        </widget>
+                                      </item>
+                                      <item>
+                                        <widget class="QLabel" name="evalCurveCanvasHint">
+                                          <property name="text">
+                                            <string>평가 완료 후 클래스별 곡선이 표시됩니다</string>
+                                          </property>
+                                          <property name="alignment">
+                                            <set>Qt::AlignmentFlag::AlignCenter</set>
+                                          </property>
+                                          <property name="wordWrap">
+                                            <bool>true</bool>
+                                          </property>
+                                        </widget>
+                                      </item>
+                                      <item>
+                                        <spacer name="evalCurveCanvasBottomSpace">
+                                          <property name="orientation">
+                                            <enum>Qt::Orientation::Vertical</enum>
+                                          </property>
+                                          <property name="sizeHint">
+                                            <size>
+                                              <width>20</width>
+                                              <height>20</height>
+                                            </size>
+                                          </property>
+                                        </spacer>
+                                      </item>
+                                    </layout>
+                                  </widget>
+                                </item>
+                              </layout>
+                            </widget>
+                            <widget class="QWidget" name="evalConfusionTab">
+                              <attribute name="title">
+                                <string>Confusion matrix</string>
+                              </attribute>
+                              <layout class="QVBoxLayout" name="evalConfusionTabLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <widget class="QCheckBox" name="evalNormalizeMatrixCheck">
+                                    <property name="text">
+                                      <string>정규화해서 표시</string>
+                                    </property>
+                                    <property name="checked">
+                                      <bool>true</bool>
+                                    </property>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <widget class="QFrame" name="evalConfusionCanvas">
+                                    <layout class="QVBoxLayout" name="evalConfusionCanvasLayout">
+                                      <property name="spacing">
+                                        <number>12</number>
+                                      </property>
+                                      <item>
+                                        <spacer name="evalConfusionCanvasTopSpace">
+                                          <property name="orientation">
+                                            <enum>Qt::Orientation::Vertical</enum>
+                                          </property>
+                                          <property name="sizeHint">
+                                            <size>
+                                              <width>20</width>
+                                              <height>20</height>
+                                            </size>
+                                          </property>
+                                        </spacer>
+                                      </item>
+                                      <item>
+                                        <widget class="QLabel" name="evalConfusionCanvasTitle">
+                                          <property name="text">
+                                            <string>Confusion matrix</string>
+                                          </property>
+                                          <property name="alignment">
+                                            <set>Qt::AlignmentFlag::AlignCenter</set>
+                                          </property>
+                                        </widget>
+                                      </item>
+                                      <item>
+                                        <widget class="QLabel" name="evalConfusionCanvasHint">
+                                          <property name="text">
+                                            <string>행: 실제 클래스 · 열: 예측 클래스 · background 포함</string>
+                                          </property>
+                                          <property name="alignment">
+                                            <set>Qt::AlignmentFlag::AlignCenter</set>
+                                          </property>
+                                          <property name="wordWrap">
+                                            <bool>true</bool>
+                                          </property>
+                                        </widget>
+                                      </item>
+                                      <item>
+                                        <spacer name="evalConfusionCanvasBottomSpace">
+                                          <property name="orientation">
+                                            <enum>Qt::Orientation::Vertical</enum>
+                                          </property>
+                                          <property name="sizeHint">
+                                            <size>
+                                              <width>20</width>
+                                              <height>20</height>
+                                            </size>
+                                          </property>
+                                        </spacer>
+                                      </item>
+                                    </layout>
+                                  </widget>
+                                </item>
+                              </layout>
+                            </widget>
+                            <widget class="QWidget" name="evalConfigTab">
+                              <attribute name="title">
+                                <string>실행 설정</string>
+                              </attribute>
+                              <layout class="QVBoxLayout" name="evalConfigTabLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <widget class="QPlainTextEdit" name="evalConfigPreview">
+                                    <property name="readOnly">
+                                      <bool>true</bool>
+                                    </property>
+                                    <property name="placeholderText">
+                                      <string>평가에 사용한 설정이 표시됩니다.</string>
+                                    </property>
+                                  </widget>
+                                </item>
+                              </layout>
+                            </widget>
+                          </widget>
+                        </item>
+                        <item>
+                          <widget class="QGroupBox" name="evalConsoleGroup">
+                            <property name="title">
+                              <string>Evaluation console</string>
+                            </property>
+                            <layout class="QVBoxLayout" name="evalConsoleGroupLayout">
+                              <property name="spacing">
+                                <number>12</number>
+                              </property>
+                              <item>
+                                <widget class="QPlainTextEdit" name="evalConsoleEdit">
+                                  <property name="readOnly">
+                                    <bool>true</bool>
+                                  </property>
+                                  <property name="placeholderText">
+                                    <string>평가를 시작하면 실행 로그가 표시됩니다.</string>
+                                  </property>
+                                  <property name="minimumSize">
+                                    <size>
+                                      <width>0</width>
+                                      <height>115</height>
+                                    </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                    <size>
+                                      <width>16777215</width>
+                                      <height>165</height>
+                                    </size>
+                                  </property>
+                                </widget>
+                              </item>
+                            </layout>
+                            <property name="maximumSize">
+                              <size>
+                                <width>16777215</width>
+                                <height>200</height>
+                              </size>
+                            </property>
+                          </widget>
+                        </item>
+                      </layout>
+                    </widget>
+                  </widget>
+                </item>
+              </layout>
+            </widget>
+            <widget class="QWidget" name="predictTab">
+              <attribute name="title">
+                <string>Predict</string>
+              </attribute>
+              <layout class="QVBoxLayout" name="predictTabLayout">
+                <property name="spacing">
+                  <number>12</number>
+                </property>
+                <item>
+                  <widget class="QSplitter" name="predictSplitter">
+                    <property name="orientation">
+                      <enum>Qt::Orientation::Horizontal</enum>
+                    </property>
+                    <widget class="QScrollArea" name="predictSettingsScroll">
+                      <property name="widgetResizable">
+                        <bool>true</bool>
+                      </property>
+                      <property name="minimumSize">
+                        <size>
+                          <width>325</width>
+                          <height>0</height>
+                        </size>
+                      </property>
+                      <property name="maximumSize">
+                        <size>
+                          <width>380</width>
+                          <height>16777215</height>
+                        </size>
+                      </property>
+                      <widget class="QWidget" name="predictSettings">
+                        <layout class="QVBoxLayout" name="predictSettingsLayout">
+                          <property name="spacing">
+                            <number>12</number>
+                          </property>
+                          <item>
+                            <widget class="QGroupBox" name="predictModelGroup">
+                              <property name="title">
+                                <string>추론 모델</string>
+                              </property>
+                              <layout class="QVBoxLayout" name="predictModelGroupLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <widget class="QLineEdit" name="predictWeightsEdit">
+                                    <property name="placeholderText">
+                                      <string>학습된 체크포인트 경로</string>
+                                    </property>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <widget class="QPushButton" name="predictBrowseWeightsButton">
+                                    <property name="text">
+                                      <string>체크포인트 선택</string>
+                                    </property>
+                                    <property name="minimumSize">
+                                      <size>
+                                        <width>0</width>
+                                        <height>36</height>
+                                      </size>
+                                    </property>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <layout class="QFormLayout" name="predictParametersForm">
+                                    <property name="spacing">
+                                      <number>12</number>
+                                    </property>
+                                    <item row="0" column="0">
+                                      <widget class="QLabel" name="predictBackboneComboLabel">
+                                        <property name="text">
+                                          <string>Backbone</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="0" column="1">
+                                      <widget class="QComboBox" name="predictBackboneCombo">
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b0</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b1</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b2</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b3</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b4</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b5</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>hgnetv2_b6</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>presnet18</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>presnet34</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>presnet50</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>presnet101</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cspresnet_s</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cspresnet_m</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cspresnet_l</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cspresnet_x</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cspdarknet</string>
+                                          </property>
+                                        </item>
+                                      </widget>
+                                    </item>
+                                    <item row="1" column="0">
+                                      <widget class="QLabel" name="predictImageSizeSpinLabel">
+                                        <property name="text">
+                                          <string>Image size</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="1" column="1">
+                                      <widget class="QSpinBox" name="predictImageSizeSpin">
+                                        <property name="minimum">
+                                          <number>0</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <number>10000</number>
+                                        </property>
+                                        <property name="value">
+                                          <number>544</number>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="2" column="0">
+                                      <widget class="QLabel" name="predictDeviceComboLabel">
+                                        <property name="text">
+                                          <string>Device</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="2" column="1">
+                                      <widget class="QComboBox" name="predictDeviceCombo">
+                                        <item>
+                                          <property name="text">
+                                            <string>cuda:0</string>
+                                          </property>
+                                        </item>
+                                        <item>
+                                          <property name="text">
+                                            <string>cpu</string>
+                                          </property>
+                                        </item>
+                                      </widget>
+                                    </item>
+                                    <item row="3" column="0">
+                                      <widget class="QLabel" name="predictConfSpinLabel">
+                                        <property name="text">
+                                          <string>Conf threshold</string>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item row="3" column="1">
+                                      <widget class="QDoubleSpinBox" name="predictConfSpin">
+                                        <property name="decimals">
+                                          <number>4</number>
+                                        </property>
+                                        <property name="maximum">
+                                          <double>1.0</double>
+                                        </property>
+                                        <property name="singleStep">
+                                          <double>0.0001</double>
+                                        </property>
+                                        <property name="value">
+                                          <double>0.5</double>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                  </layout>
+                                </item>
+                              </layout>
+                            </widget>
+                          </item>
+                          <item>
+                            <widget class="QGroupBox" name="predictFilesGroup">
+                              <property name="title">
+                                <string>입력 이미지</string>
+                              </property>
+                              <layout class="QVBoxLayout" name="predictFilesGroupLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <layout class="QHBoxLayout" name="predictFilesButtons">
+                                    <property name="spacing">
+                                      <number>12</number>
+                                    </property>
+                                    <item>
+                                      <widget class="QPushButton" name="predictAddFilesButton">
+                                        <property name="text">
+                                          <string>파일 추가</string>
+                                        </property>
+                                        <property name="minimumSize">
+                                          <size>
+                                            <width>0</width>
+                                            <height>36</height>
+                                          </size>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item>
+                                      <widget class="QPushButton" name="predictAddFolderButton">
+                                        <property name="text">
+                                          <string>폴더 추가</string>
+                                        </property>
+                                        <property name="minimumSize">
+                                          <size>
+                                            <width>0</width>
+                                            <height>36</height>
+                                          </size>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                  </layout>
+                                </item>
+                                <item>
+                                  <widget class="QListWidget" name="predictFilesList">
+                                    <property name="selectionMode">
+                                      <enum>QAbstractItemView::SelectionMode::ExtendedSelection</enum>
+                                    </property>
+                                    <property name="minimumSize">
+                                      <size>
+                                        <width>0</width>
+                                        <height>170</height>
+                                      </size>
+                                    </property>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <widget class="QLabel" name="predictFileCountLabel">
+                                    <property name="text">
+                                      <string>선택한 이미지 0개</string>
+                                    </property>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <layout class="QHBoxLayout" name="predictRemoveButtons">
+                                    <property name="spacing">
+                                      <number>12</number>
+                                    </property>
+                                    <item>
+                                      <widget class="QPushButton" name="predictRemoveFilesButton">
+                                        <property name="text">
+                                          <string>선택 제거</string>
+                                        </property>
+                                        <property name="minimumSize">
+                                          <size>
+                                            <width>0</width>
+                                            <height>36</height>
+                                          </size>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                    <item>
+                                      <widget class="QPushButton" name="predictClearFilesButton">
+                                        <property name="text">
+                                          <string>전체 비우기</string>
+                                        </property>
+                                        <property name="minimumSize">
+                                          <size>
+                                            <width>0</width>
+                                            <height>36</height>
+                                          </size>
+                                        </property>
+                                      </widget>
+                                    </item>
+                                  </layout>
+                                </item>
+                              </layout>
+                            </widget>
+                          </item>
+                          <item>
+                            <widget class="QPushButton" name="predictExportButton">
+                              <property name="text">
+                                <string>Overlay / 결과 저장</string>
+                              </property>
+                              <property name="minimumSize">
+                                <size>
+                                  <width>0</width>
+                                  <height>36</height>
+                                </size>
+                              </property>
+                            </widget>
+                          </item>
+                          <item>
+                            <spacer name="predictControlsSpace">
+                              <property name="orientation">
+                                <enum>Qt::Orientation::Vertical</enum>
+                              </property>
+                              <property name="sizeHint">
+                                <size>
+                                  <width>20</width>
+                                  <height>20</height>
+                                </size>
+                              </property>
+                            </spacer>
+                          </item>
+                        </layout>
+                      </widget>
+                    </widget>
+                    <widget class="QWidget" name="predictDashboard">
+                      <layout class="QVBoxLayout" name="predictDashboardLayout">
+                        <property name="spacing">
+                          <number>12</number>
+                        </property>
+                        <item>
+                          <layout class="QHBoxLayout" name="predictActionsLayout">
+                            <item>
+                              <widget class="QPushButton" name="predictRunButton">
+                                <property name="text">
+                                  <string>▶  Predict all</string>
+                                </property>
+                                <property name="minimumSize">
+                                  <size>
+                                    <width>0</width>
+                                    <height>36</height>
+                                  </size>
+                                </property>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QPushButton" name="predictStopButton">
+                                <property name="text">
+                                  <string>중지</string>
+                                </property>
+                                <property name="minimumSize">
+                                  <size>
+                                    <width>0</width>
+                                    <height>36</height>
+                                  </size>
+                                </property>
+                                <property name="enabled">
+                                  <bool>false</bool>
+                                </property>
+                              </widget>
+                            </item>
+                          </layout>
+                        </item>
+                        <item>
+                          <layout class="QHBoxLayout" name="predictMetricsLayout">
+                            <property name="spacing">
+                              <number>12</number>
+                            </property>
+                            <item>
+                              <widget class="QFrame" name="predictProcessedCard">
+                                <layout class="QVBoxLayout" name="predictProcessedCardLayout">
+                                  <property name="spacing">
+                                    <number>12</number>
+                                  </property>
+                                  <item>
+                                    <widget class="QLabel" name="predictProcessedCardTitle">
+                                      <property name="text">
+                                        <string>처리 이미지 / 전체</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <widget class="QLabel" name="predictProcessedCardValue">
+                                      <property name="text">
+                                        <string>—</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                </layout>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QFrame" name="predictTotalCard">
+                                <layout class="QVBoxLayout" name="predictTotalCardLayout">
+                                  <property name="spacing">
+                                    <number>12</number>
+                                  </property>
+                                  <item>
+                                    <widget class="QLabel" name="predictTotalCardTitle">
+                                      <property name="text">
+                                        <string>전체 검출 객체</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <widget class="QLabel" name="predictTotalCardValue">
+                                      <property name="text">
+                                        <string>—</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                </layout>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QFrame" name="predictClassesCard">
+                                <layout class="QVBoxLayout" name="predictClassesCardLayout">
+                                  <property name="spacing">
+                                    <number>12</number>
+                                  </property>
+                                  <item>
+                                    <widget class="QLabel" name="predictClassesCardTitle">
+                                      <property name="text">
+                                        <string>검출 클래스 수</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <widget class="QLabel" name="predictClassesCardValue">
+                                      <property name="text">
+                                        <string>—</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                </layout>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QFrame" name="predictLatencyCard">
+                                <layout class="QVBoxLayout" name="predictLatencyCardLayout">
+                                  <property name="spacing">
+                                    <number>12</number>
+                                  </property>
+                                  <item>
+                                    <widget class="QLabel" name="predictLatencyCardTitle">
+                                      <property name="text">
+                                        <string>평균 추론 시간</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <widget class="QLabel" name="predictLatencyCardValue">
+                                      <property name="text">
+                                        <string>—</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                </layout>
+                              </widget>
+                            </item>
+                          </layout>
+                        </item>
+                        <item>
+                          <widget class="QProgressBar" name="predictProgressBar">
+                            <property name="value">
+                              <number>0</number>
+                            </property>
+                            <property name="format">
+                              <string>추론 대기</string>
+                            </property>
+                          </widget>
+                        </item>
+                        <item>
+                          <layout class="QHBoxLayout" name="predictViewerToolbar">
+                            <property name="spacing">
+                              <number>12</number>
+                            </property>
+                            <item>
+                              <widget class="QPushButton" name="predictPreviousButton">
+                                <property name="text">
+                                  <string>◀  이전</string>
+                                </property>
+                                <property name="minimumSize">
+                                  <size>
+                                    <width>0</width>
+                                    <height>36</height>
+                                  </size>
+                                </property>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QLabel" name="predictCurrentFileLabel">
+                                <property name="text">
+                                  <string>이미지를 추가하세요</string>
+                                </property>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QLabel" name="predictPositionLabel">
+                                <property name="text">
+                                  <string>0 / 0</string>
+                                </property>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QPushButton" name="predictNextButton">
+                                <property name="text">
+                                  <string>다음  ▶</string>
+                                </property>
+                                <property name="minimumSize">
+                                  <size>
+                                    <width>0</width>
+                                    <height>36</height>
+                                  </size>
+                                </property>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QComboBox" name="predictViewModeCombo">
+                                <item>
+                                  <property name="text">
+                                    <string>Overlay</string>
+                                  </property>
+                                </item>
+                                <item>
+                                  <property name="text">
+                                    <string>원본</string>
+                                  </property>
+                                </item>
+                              </widget>
+                            </item>
+                            <item>
+                              <widget class="QPushButton" name="predictFitButton">
+                                <property name="text">
+                                  <string>화면 맞춤</string>
+                                </property>
+                                <property name="minimumSize">
+                                  <size>
+                                    <width>0</width>
+                                    <height>36</height>
+                                  </size>
+                                </property>
+                              </widget>
+                            </item>
+                          </layout>
+                        </item>
+                        <item>
+                          <widget class="QLabel" name="predictImageViewer">
+                            <property name="text">
+                              <string>이미지 / Overlay 미리보기
+
+왼쪽에서 파일을 선택하세요</string>
+                            </property>
+                            <property name="alignment">
+                              <set>Qt::AlignmentFlag::AlignCenter</set>
+                            </property>
+                            <property name="minimumSize">
+                              <size>
+                                <width>0</width>
+                                <height>260</height>
+                              </size>
+                            </property>
+                          </widget>
+                        </item>
+                        <item>
+                          <widget class="QTabWidget" name="predictResultsTabs">
+                            <property name="maximumSize">
+                              <size>
+                                <width>16777215</width>
+                                <height>230</height>
+                              </size>
+                            </property>
+                            <widget class="QWidget" name="predictImageResultsTab">
+                              <attribute name="title">
+                                <string>현재 이미지</string>
+                              </attribute>
+                              <layout class="QVBoxLayout" name="predictImageResultsTabLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <widget class="QTableWidget" name="predictDetectionsTable">
+                                    <property name="alternatingRowColors">
+                                      <bool>true</bool>
+                                    </property>
+                                    <property name="editTriggers">
+                                      <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+                                    </property>
+                                    <property name="selectionBehavior">
+                                      <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+                                    </property>
+                                    <property name="rowCount">
+                                      <number>0</number>
+                                    </property>
+                                    <property name="columnCount">
+                                      <number>7</number>
+                                    </property>
+                                    <column>
+                                      <property name="text">
+                                        <string>Class ID</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>Label</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>Confidence</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>x1</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>y1</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>x2</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>y2</string>
+                                      </property>
+                                    </column>
+                                    <attribute name="horizontalHeaderStretchLastSection">
+                                      <bool>true</bool>
+                                    </attribute>
+                                    <attribute name="verticalHeaderVisible">
+                                      <bool>false</bool>
+                                    </attribute>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <widget class="QLabel" name="predictCoordinatesLabel">
+                                    <property name="text">
+                                      <string>박스 좌표: xyxyn (정규화 좌표)</string>
+                                    </property>
+                                  </widget>
+                                </item>
+                              </layout>
+                            </widget>
+                            <widget class="QWidget" name="predictTotalsTab">
+                              <attribute name="title">
+                                <string>전체 클래스 집계</string>
+                              </attribute>
+                              <layout class="QVBoxLayout" name="predictTotalsTabLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <widget class="QTableWidget" name="predictClassTotalsTable">
+                                    <property name="alternatingRowColors">
+                                      <bool>true</bool>
+                                    </property>
+                                    <property name="editTriggers">
+                                      <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+                                    </property>
+                                    <property name="selectionBehavior">
+                                      <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+                                    </property>
+                                    <property name="rowCount">
+                                      <number>0</number>
+                                    </property>
+                                    <property name="columnCount">
+                                      <number>4</number>
+                                    </property>
+                                    <column>
+                                      <property name="text">
+                                        <string>Class ID</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>Label</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>검출 객체 수</string>
+                                      </property>
+                                    </column>
+                                    <column>
+                                      <property name="text">
+                                        <string>검출된 이미지 수</string>
+                                      </property>
+                                    </column>
+                                    <attribute name="horizontalHeaderStretchLastSection">
+                                      <bool>true</bool>
+                                    </attribute>
+                                    <attribute name="verticalHeaderVisible">
+                                      <bool>false</bool>
+                                    </attribute>
+                                  </widget>
+                                </item>
+                                <item>
+                                  <widget class="QLabel" name="predictTotalsHint">
+                                    <property name="text">
+                                      <string>전체 검출 객체 수는 선택한 모든 이미지의 confidence 기준 통과 결과입니다.</string>
+                                    </property>
+                                  </widget>
+                                </item>
+                              </layout>
+                            </widget>
+                            <widget class="QWidget" name="predictConsoleTab">
+                              <attribute name="title">
+                                <string>Console</string>
+                              </attribute>
+                              <layout class="QVBoxLayout" name="predictConsoleTabLayout">
+                                <property name="spacing">
+                                  <number>12</number>
+                                </property>
+                                <item>
+                                  <widget class="QPlainTextEdit" name="predictConsoleEdit">
+                                    <property name="readOnly">
+                                      <bool>true</bool>
+                                    </property>
+                                    <property name="placeholderText">
+                                      <string>이미지별 처리 결과와 오류가 표시됩니다.</string>
+                                    </property>
+                                  </widget>
+                                </item>
+                              </layout>
+                            </widget>
+                          </widget>
+                        </item>
+                      </layout>
+                    </widget>
+                  </widget>
+                </item>
+              </layout>
+            </widget>
+          </widget>
+        </item>
+      </layout>
+    </widget>
+    <widget class="QStatusBar" name="statusBar" />
+    <property name="styleSheet">
+      <string>QWidget { font-family: "Segoe UI", "Malgun Gothic"; font-size: 12px; color: #d7dedb; background-color: #111514; }
+QMainWindow, QWidget#centralWidget { background-color: #0b0e0d; }
+QLabel { background: transparent; }
+QLabel#appTitle { font-size: 24px; font-weight: 700; color: #effaf3; }
+QLabel#subtitleLabel { color: #77887e; font-size: 11px; }
+QLabel#globalStatusLabel { color: #65d99b; }
+QGroupBox { background: #151a17; border: 1px solid #29342d; border-radius: 7px; margin-top: 16px; padding: 14px 5px 5px; font-weight: 600; }
+QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 6px; color: #aebeb4; }
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox { background: #0e1310; border: 1px solid #344139; border-radius: 5px; padding: 6px; min-height: 18px; selection-background-color: #246644; selection-color: #ffffff; }
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus { border-color: #58c78c; }
+QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled { color: #637369; border-color: #27312b; background: #171d19; }
+QComboBox::drop-down { border: none; width: 22px; }
+QComboBox QAbstractItemView { background: #1a231d; color: #e0ebe3; border: 1px solid #3c5043; selection-background-color: #254c36; selection-color: #ffffff; padding: 4px; }
+QPushButton { background: #202a23; color: #d7e6dc; border: 1px solid #35443a; border-radius: 5px; padding: 7px 12px; font-weight: 500; }
+QPushButton:hover { background: #2a3b30; border-color: #57866a; }
+QPushButton:pressed { background: #172d20; }
+QPushButton:focus { border-color: #6ddd9e; }
+QPushButton:disabled { color: #58695e; background: #181f1b; border-color: #29332d; }
+QPushButton#trainRunButton, QPushButton#evalRunButton, QPushButton#predictRunButton { background: #58cf8e; color: #091b10; border: 1px solid #58cf8e; font-weight: 700; }
+QPushButton#trainRunButton:hover, QPushButton#evalRunButton:hover, QPushButton#predictRunButton:hover { background: #7bdfa6; border-color: #7bdfa6; }
+QPushButton#trainRunButton:pressed, QPushButton#evalRunButton:pressed, QPushButton#predictRunButton:pressed { background: #37ac6c; }
+QPushButton#trainRunButton:disabled, QPushButton#evalRunButton:disabled, QPushButton#predictRunButton:disabled { background: #253d2e; color: #688673; border-color: #304d3b; }
+QTabWidget::pane { border: 1px solid #29352d; background: #111514; border-radius: 6px; }
+QTabBar::tab { background: #0b0e0d; color: #83968a; padding: 11px 22px; border-bottom: 2px solid transparent; }
+QTabBar::tab:hover { background: #18231b; color: #dcece2; }
+QTabBar::tab:selected { background: #16251c; color: #7de2a8; border-bottom: 2px solid #58cf8e; font-weight: 600; }
+QTableWidget, QListWidget { background: #101612; border: 1px solid #2a382f; border-radius: 4px; alternate-background-color: #171f1a; gridline-color: #26332b; selection-background-color: #244b33; selection-color: #f0faf3; }
+QTableWidget::item, QListWidget::item { padding: 5px; }
+QHeaderView::section { background: #1b261f; color: #a7beaf; border: none; border-bottom: 1px solid #354b3d; padding: 8px; font-weight: 600; }
+QTableCornerButton::section { background: #1b261f; border: none; }
+QScrollArea { border: none; background: transparent; }
+QPlainTextEdit { background: #090e0b; color: #b7cbbb; border: 1px solid #27372c; border-radius: 5px; font-family: Consolas, monospace; padding: 8px; selection-background-color: #28563a; }
+QProgressBar { background: #202d24; color: #e6f7ec; border: 1px solid #304337; border-radius: 4px; min-height: 18px; text-align: center; }
+QProgressBar::chunk { background: #31764d; border-radius: 3px; }
+QCheckBox { background: transparent; spacing: 7px; }
+QCheckBox::indicator { width: 14px; height: 14px; border: 1px solid #55705d; border-radius: 3px; background: #111a14; }
+QCheckBox::indicator:checked { background: #58cf8e; border: 3px solid #204e32; }
+QCheckBox::indicator:disabled { background: #26332b; border-color: #3a4940; }
+QSplitter::handle { background: #243129; width: 3px; }
+QScrollBar:vertical { background: #111713; width: 10px; margin: 0; }
+QScrollBar:horizontal { background: #111713; height: 10px; margin: 0; }
+QScrollBar::handle { background: #3a5142; border-radius: 4px; min-height: 25px; min-width: 25px; }
+QScrollBar::handle:hover { background: #577961; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+QStatusBar { background: #0b0e0d; color: #82978a; border-top: 1px solid #243028; }
+QStatusBar::item { border: none; }
+QToolTip { background: #24372a; color: #e5f3e9; border: 1px solid #577961; padding: 6px; }
+QFrame#trainEpochCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }
+QLabel#trainEpochCardTitle { color: #8ba292; }
+QLabel#trainEpochCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }
+QFrame#trainLossCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }
+QLabel#trainLossCardTitle { color: #8ba292; }
+QLabel#trainLossCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }
+QFrame#trainMapCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }
+QLabel#trainMapCardTitle { color: #8ba292; }
+QLabel#trainMapCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }
+QFrame#trainEtaCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }
+QLabel#trainEtaCardTitle { color: #8ba292; }
+QLabel#trainEtaCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }
+QFrame#trainLossChart { background: #0d1410; border: 1px solid #293d30; border-radius: 7px; }
+QLabel#trainLossChartTitle { color: #b1c8b9; font-size: 16px; font-weight: 600; }
+QLabel#trainLossChartHint { color: #8ba292; }
+QFrame#trainMetricsChart { background: #0d1410; border: 1px solid #293d30; border-radius: 7px; }
+QLabel#trainMetricsChartTitle { color: #b1c8b9; font-size: 16px; font-weight: 600; }
+QLabel#trainMetricsChartHint { color: #8ba292; }
+QLabel#evalThresholdHint { color: #8ba292; }
+QFrame#evalMapCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }
+QLabel#evalMapCardTitle { color: #8ba292; }
+QLabel#evalMapCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }
+QFrame#evalPrecisionCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }
+QLabel#evalPrecisionCardTitle { color: #8ba292; }
+QLabel#evalPrecisionCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }
+QFrame#evalRecallCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }
+QLabel#evalRecallCardTitle { color: #8ba292; }
+QLabel#evalRecallCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }
+QFrame#evalF1Card { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }
+QLabel#evalF1CardTitle { color: #8ba292; }
+QLabel#evalF1CardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }
+QFrame#evalCurveCanvas { background: #0d1410; border: 1px solid #293d30; border-radius: 7px; }
+QLabel#evalCurveCanvasTitle { color: #b1c8b9; font-size: 16px; font-weight: 600; }
+QLabel#evalCurveCanvasHint { color: #8ba292; }
+QFrame#evalConfusionCanvas { background: #0d1410; border: 1px solid #293d30; border-radius: 7px; }
+QLabel#evalConfusionCanvasTitle { color: #b1c8b9; font-size: 16px; font-weight: 600; }
+QLabel#evalConfusionCanvasHint { color: #8ba292; }
+QFrame#predictProcessedCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }
+QLabel#predictProcessedCardTitle { color: #8ba292; }
+QLabel#predictProcessedCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }
+QFrame#predictTotalCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }
+QLabel#predictTotalCardTitle { color: #8ba292; }
+QLabel#predictTotalCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }
+QFrame#predictClassesCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }
+QLabel#predictClassesCardTitle { color: #8ba292; }
+QLabel#predictClassesCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }
+QFrame#predictLatencyCard { background: #19231c; border: 1px solid #344b3b; border-radius: 7px; }
+QLabel#predictLatencyCardTitle { color: #8ba292; }
+QLabel#predictLatencyCardValue { color: #e1f4e7; font-size: 25px; font-weight: 600; }
+QFrame#predictImageViewer { background: #0d1410; border: 1px solid #293d30; border-radius: 7px; }
+QLabel#predictTotalsHint { color: #8ba292; }
+</string>
+    </property>
+  </widget>
+  <resources />
+  <connections />
+</ui>

@@ -1,0 +1,563 @@
+{
+  "source": "U:\\codes\\rtdetrv4",
+  "purpose": "Vendored training/evaluation core; all engine backbones and DINOv3 backbone dependencies retained.",
+  "excluded": [
+    "weights",
+    "dataset",
+    "logs",
+    "assets",
+    "__pycache__",
+    "GUI monitors",
+    "tiled inference demos",
+    "unrelated DINOv3 evaluation and training entrypoints"
+  ],
+  "notes": [
+    "Source files are unchanged.",
+    "requirements.txt is the original upstream environment list, not a minimal lockfile.",
+    "Existing YAMLs contain source-environment paths; configure dataset, output and teacher paths in the new application.",
+    "DINOv3 source headers reference its own license; the source tree has no standalone DINOv3 LICENSE file.",
+    "This copy does not implement the new single-YAML application entrypoint."
+  ],
+  "files": [
+    {
+      "path": "build_coco_annotations_copy.py",
+      "bytes": 18555,
+      "sha256": "4d0899c3c0994f173181d8345001430dbe32e40b87e70d6bf73e367b8fbe3734"
+    },
+    {
+      "path": "configs/base/dataloader.yml",
+      "bytes": 1151,
+      "sha256": "e71f4b39251ea9feb60aa4eaf404de1b3ca8f57399af1bc7ca406a10e92647d3"
+    },
+    {
+      "path": "configs/base/dfine_hgnetv2.yml",
+      "bytes": 1666,
+      "sha256": "62b216f93911a7199b791706ac721393cfaba69e70d707a61976c0524d6aa9f1"
+    },
+    {
+      "path": "configs/base/optimizer.yml",
+      "bytes": 522,
+      "sha256": "176d885542d44aaa8b92a273c9574bca63ecd6b95a39ea9522b48535bf38b94b"
+    },
+    {
+      "path": "configs/base/rtv4.yml",
+      "bytes": 1614,
+      "sha256": "c8bd9eaaf7062722e6ed4fdeb07e5f88fd7e48414323c149c7e8ad78445242b0"
+    },
+    {
+      "path": "configs/dataset/coco_detection.yml",
+      "bytes": 874,
+      "sha256": "d104b20fc7e8bbaa83c8cb7293ce5517d01dfce44135691dfe14e9dbf236707c"
+    },
+    {
+      "path": "configs/dataset/knsteel_integ_binary_detection.yml",
+      "bytes": 682,
+      "sha256": "6d66ca424a09f4e39019b1259fd6a9da6cd668e7da0dd901346e74a2f043d614"
+    },
+    {
+      "path": "configs/dataset/knsteel_integ_single_detection.yml",
+      "bytes": 751,
+      "sha256": "6341a966fec1711c0af38547ec83f5a0bae1b47e248f9edc708c0060c12f91f3"
+    },
+    {
+      "path": "configs/dfine/dfine_hgnetv2_s_coco.yml",
+      "bytes": 1093,
+      "sha256": "0af3a1218ba75982343587b774b5727249a4756c460f196b0a995195c8c5d5f8"
+    },
+    {
+      "path": "configs/rtv4/rtv4_hgnetv2_s_knsteel_base.yml",
+      "bytes": 1853,
+      "sha256": "6e2fa626cc0f55b3ff5bca492d154587e41dfcdaaede9aa45471cb538d6f832c"
+    },
+    {
+      "path": "configs/rtv4/rtv4_hgnetv2_s_knsteel_binary.yml",
+      "bytes": 159,
+      "sha256": "4edb967afa2243eb9d54c39c2b5dcb4b75bf4f7d6b5907dc0949413cb4a84144"
+    },
+    {
+      "path": "configs/rtv4/rtv4_hgnetv2_s_knsteel_single.yml",
+      "bytes": 159,
+      "sha256": "2862ca07e079c53827fd9e4343b8011d8bb0b077a3e6edb5dbe21b67a4b956ee"
+    },
+    {
+      "path": "configs/runtime.yml",
+      "bytes": 232,
+      "sha256": "33b1f9656bb3567376b9223035209301abf27d3aa59062812d42c9046a4f4aed"
+    },
+    {
+      "path": "dinov3/dinov3/__init__.py",
+      "bytes": 186,
+      "sha256": "cfcd49b9d41705ef9bd6ce61bccc38e8ab8fa52fa365de48c10a7d7e1710b631"
+    },
+    {
+      "path": "dinov3/dinov3/checkpointer/__init__.py",
+      "bytes": 509,
+      "sha256": "2d44449d0cdd2b7c803582def39b61bec1e55bf610a92bc3b072a7a2eddea877"
+    },
+    {
+      "path": "dinov3/dinov3/checkpointer/checkpointer.py",
+      "bytes": 13178,
+      "sha256": "21d9840fb2bfcb217738a0843ccc72c87cfc518957ff18038e3350640ee3cade"
+    },
+    {
+      "path": "dinov3/dinov3/fsdp/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "dinov3/dinov3/fsdp/ac_compile_parallelize.py",
+      "bytes": 9154,
+      "sha256": "1d5ac721becdef6748acb604b6de6afbd820bccdc710013c790700958103c9aa"
+    },
+    {
+      "path": "dinov3/dinov3/hub/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "dinov3/dinov3/hub/backbones.py",
+      "bytes": 17234,
+      "sha256": "1b4a111e028e7a414c40f8b4bb84df6aac9c509bcc62aa6979ead92e8a81daae"
+    },
+    {
+      "path": "dinov3/dinov3/hub/utils.py",
+      "bytes": 222,
+      "sha256": "292698a622db0dcf393ed1f987688b25c55822634a48bdd7d883760c5b1f65a6"
+    },
+    {
+      "path": "dinov3/dinov3/layers/__init__.py",
+      "bytes": 551,
+      "sha256": "0707ef3e9c20aff594c3817f64a2c8ff34a21bd3b55e7d03471969fd314dde20"
+    },
+    {
+      "path": "dinov3/dinov3/layers/attention.py",
+      "bytes": 6298,
+      "sha256": "dfc21def6ba17d00cba18ea23a8726e7f1dd5a0dc8e43510852c999a173d37a8"
+    },
+    {
+      "path": "dinov3/dinov3/layers/block.py",
+      "bytes": 10382,
+      "sha256": "809a3615ec93019042ab440f31c21d5242186d9e503c67ac0f42a324ceae1950"
+    },
+    {
+      "path": "dinov3/dinov3/layers/dino_head.py",
+      "bytes": 2089,
+      "sha256": "cd7a83f00ac449f962484bad0f2959be477781e57943508428d32ff88f41fe33"
+    },
+    {
+      "path": "dinov3/dinov3/layers/ffn_layers.py",
+      "bytes": 2590,
+      "sha256": "fa2caadb52ff43a7e6888966a00ee07842fed9fd05c68305962cc1577d221fbe"
+    },
+    {
+      "path": "dinov3/dinov3/layers/fp8_linear.py",
+      "bytes": 4992,
+      "sha256": "f5b4d46e8c159e1830bc99968baf9a2e8070f0c46d0dda235eac46cc11c34f47"
+    },
+    {
+      "path": "dinov3/dinov3/layers/layer_scale.py",
+      "bytes": 798,
+      "sha256": "f9a10ee763a62136f9e814bfe2f2209c2cb501dfdc5573f858ab01ba9a69c23f"
+    },
+    {
+      "path": "dinov3/dinov3/layers/patch_embed.py",
+      "bytes": 2874,
+      "sha256": "c592c7262779c8e1789ed502aee81bdd55eba4607065f8d04ae95eea683d0ef1"
+    },
+    {
+      "path": "dinov3/dinov3/layers/rms_norm.py",
+      "bytes": 721,
+      "sha256": "8509ffc53f0bbe9e353a8b9e57ca2396795640b4ecc85140c27b17127c971869"
+    },
+    {
+      "path": "dinov3/dinov3/layers/rope_position_encoding.py",
+      "bytes": 5304,
+      "sha256": "af8ea35acb76d18ad4d53b844d5057bf01472a848375c51d70583a87f044efd1"
+    },
+    {
+      "path": "dinov3/dinov3/layers/sparse_linear.py",
+      "bytes": 2864,
+      "sha256": "2fb0a34752b34862dd838d62c9c51fb424a6cfe20fc0e62467871de6f97ff7c6"
+    },
+    {
+      "path": "dinov3/dinov3/models/__init__.py",
+      "bytes": 5159,
+      "sha256": "3e993968b5ffe2be00eaea8b16cd52f8d165ac683b9035d3ceb769cffdd72914"
+    },
+    {
+      "path": "dinov3/dinov3/models/convnext.py",
+      "bytes": 13485,
+      "sha256": "ab969325158df58f4b0957f81f77d543392df61611dc0c72e89ba172ecdf0fb9"
+    },
+    {
+      "path": "dinov3/dinov3/models/vision_transformer.py",
+      "bytes": 15084,
+      "sha256": "1af05405e19bc42188f80bfcb204b87ed1ec72af998e0bbd4658a85d7fae93f2"
+    },
+    {
+      "path": "dinov3/dinov3/utils/__init__.py",
+      "bytes": 377,
+      "sha256": "83e6ec1f0cea862f18ae111560e2eadf2fff1873e3fdd7d358dee8d32d0ade8d"
+    },
+    {
+      "path": "dinov3/dinov3/utils/cluster.py",
+      "bytes": 2802,
+      "sha256": "d1a003ad571ad0f69e1b1a495ada8d079068fbed27ec929cb6b12a4eb1afa82b"
+    },
+    {
+      "path": "dinov3/dinov3/utils/custom_callable.py",
+      "bytes": 1340,
+      "sha256": "4e3508a7e2fb419aae447e4a17049c5aef4603e42bce548ac3b317749c24d1c3"
+    },
+    {
+      "path": "dinov3/dinov3/utils/dtype.py",
+      "bytes": 1070,
+      "sha256": "0c53f5cc155ea7e9899bc611493193fef9b985f23cb7d990401e22c363ac4419"
+    },
+    {
+      "path": "dinov3/dinov3/utils/utils.py",
+      "bytes": 3898,
+      "sha256": "d6fe7fe621b2ae3db89e3af588fbee0c78afe2130f4548dff87c94cbd734fe40"
+    },
+    {
+      "path": "dinov3/hubconf.py",
+      "bytes": 795,
+      "sha256": "5fe0876307c07fb2e4f740ad7e9fdb3a511e8bb61e58136437581fd34c3ad71e"
+    },
+    {
+      "path": "engine/__init__.py",
+      "bytes": 267,
+      "sha256": "1a161e2879c2b9c81ff053c2f98f39499c3102826316bfb5910d0b86a7711009"
+    },
+    {
+      "path": "engine/backbone/__init__.py",
+      "bytes": 462,
+      "sha256": "527bb4bfed0e9cf8509affb08740c2da9144d84aaa0888e5bb98b4a90a6ccfaa"
+    },
+    {
+      "path": "engine/backbone/common.py",
+      "bytes": 3540,
+      "sha256": "3c99326a2b84e3f7b1a08a56651dbb97d012e63513df06d4e173758f82e35002"
+    },
+    {
+      "path": "engine/backbone/csp_darknet.py",
+      "bytes": 6329,
+      "sha256": "15d680dbe082c76a867b4c6ead90d77a6e5a92a094b8630e7da3c9c99090b81b"
+    },
+    {
+      "path": "engine/backbone/csp_resnet.py",
+      "bytes": 9090,
+      "sha256": "399b1e3a7c9afd9c00f914c938f51c08ee1dcf09a5cd5ab52b38e311e7dfda07"
+    },
+    {
+      "path": "engine/backbone/hgnetv2.py",
+      "bytes": 17883,
+      "sha256": "e218c58afcfe84aa5e30e4de873d9a431fd99c50c604f67291ee8e69e9858968"
+    },
+    {
+      "path": "engine/backbone/presnet.py",
+      "bytes": 8069,
+      "sha256": "54fb81ab7bece7a63c2a46677036f7b1a44645e328ff673b3221063b70d84445"
+    },
+    {
+      "path": "engine/backbone/test_resnet.py",
+      "bytes": 2612,
+      "sha256": "f48a7fa9e7648495c838688eaba9656e555397b2897d776b34359b44cfd10481"
+    },
+    {
+      "path": "engine/backbone/timm_model.py",
+      "bytes": 2087,
+      "sha256": "37eb4adcd2f7246222fb68c31de3a1e6b4938e3f8e243305b8aa7d43ae990958"
+    },
+    {
+      "path": "engine/backbone/torchvision_model.py",
+      "bytes": 1273,
+      "sha256": "9dae18d6b8cf8f88457ca59ca29eedd93d0b8689c09f704593209f50f46434aa"
+    },
+    {
+      "path": "engine/backbone/utils.py",
+      "bytes": 1776,
+      "sha256": "e2bcc909a479a7ce06f77a0093e656e2e3da531f745dc6791e8fc76037a69ad5"
+    },
+    {
+      "path": "engine/core/__init__.py",
+      "bytes": 265,
+      "sha256": "b20b7267f86929d2ba3f59e494e5a5fe56e24ca2a1967cdebeaab905f3cd2475"
+    },
+    {
+      "path": "engine/core/_config.py",
+      "bytes": 10003,
+      "sha256": "e425e648a4fd307ebf417945764f929ea5a42989e6442fc33f8e4bda3b2e4604"
+    },
+    {
+      "path": "engine/core/workspace.py",
+      "bytes": 5500,
+      "sha256": "5529cd6f79ee1db0f6623d10e4d74ad6281ffdbe646b3fef60ef045407a656b9"
+    },
+    {
+      "path": "engine/core/yaml_config.py",
+      "bytes": 9415,
+      "sha256": "4649428f0ef56777eb00914b3177745d26772fb1ccac2ab7a5d7e274f740610c"
+    },
+    {
+      "path": "engine/core/yaml_utils.py",
+      "bytes": 3132,
+      "sha256": "4cfc7bb76ea2ee5bb21345a7d584c74b412de8fef2261f682c2ddd2ab34f9f29"
+    },
+    {
+      "path": "engine/data/__init__.py",
+      "bytes": 532,
+      "sha256": "053256faf34bdcbb274bcc069e1c4b440947c77899c3757d0cf541cf6966a45c"
+    },
+    {
+      "path": "engine/data/_misc.py",
+      "bytes": 1883,
+      "sha256": "85099a5b66d4496575d31a4e3a73dffea3ddfef34a60f43d3e4569b66809703a"
+    },
+    {
+      "path": "engine/data/dataloader.py",
+      "bytes": 7549,
+      "sha256": "a31d61102bed2fca5d33dbbc56acf8f2eb940786e25a9a28efd02170dac0ceb7"
+    },
+    {
+      "path": "engine/data/dataset/__init__.py",
+      "bytes": 463,
+      "sha256": "7bf23c137b73d2ec35ff00a4f36f567c5759cc86f2889f6963b6c2a589b02943"
+    },
+    {
+      "path": "engine/data/dataset/_dataset.py",
+      "bytes": 707,
+      "sha256": "f37c4745f85fe6d2f12dd1759e742086c043b84c752d24b8be67ed4e489efd5a"
+    },
+    {
+      "path": "engine/data/dataset/coco_dataset.py",
+      "bytes": 7749,
+      "sha256": "8ff24c73a6fdaa453520aa6cd50148b06c359898d52e49a1a2d2cc1327509e17"
+    },
+    {
+      "path": "engine/data/dataset/coco_eval.py",
+      "bytes": 7030,
+      "sha256": "117b760f22984cfbb70ff166ce113add3f4d7c49462abefd591f85cedd8c1be8"
+    },
+    {
+      "path": "engine/data/dataset/coco_utils.py",
+      "bytes": 6721,
+      "sha256": "a1d1d572fbe3fa3aa251faebf9e669acb5494c233b1ca4bf63b154f4e52e23c4"
+    },
+    {
+      "path": "engine/data/dataset/voc_detection.py",
+      "bytes": 2864,
+      "sha256": "0d3dd4be481d5931c203eec95217cd5d79a477f53da228c5917ba7044e5ccf8e"
+    },
+    {
+      "path": "engine/data/dataset/voc_eval.py",
+      "bytes": 223,
+      "sha256": "71ce94eaa171228011f258384f67f5d69216579fbd60587e4c6cd191d2df3c1f"
+    },
+    {
+      "path": "engine/data/transforms/__init__.py",
+      "bytes": 441,
+      "sha256": "8b219dd43fc034e903cd5b3cce8f2585208467a4d063d3c54e7b42323fe7b330"
+    },
+    {
+      "path": "engine/data/transforms/_transforms.py",
+      "bytes": 4613,
+      "sha256": "bd10de273323d521ea7dc533b7506e306828b5431fd27342d997e51308bf5a26"
+    },
+    {
+      "path": "engine/data/transforms/container.py",
+      "bytes": 4825,
+      "sha256": "7d62a14df51cd9de6dfec4482fe980d00a8e0bd7eeac20d3b830341a755a3ef4"
+    },
+    {
+      "path": "engine/data/transforms/functional.py",
+      "bytes": 5780,
+      "sha256": "b68e508a54340342a5ffe7c12ffa4cb52bc5c0881a69d4111f44ef968518438b"
+    },
+    {
+      "path": "engine/data/transforms/mosaic.py",
+      "bytes": 7866,
+      "sha256": "954e216ea7e8d7afd875831b55935b7c55825461a9df12a7e10c3b1a5957aa7d"
+    },
+    {
+      "path": "engine/misc/__init__.py",
+      "bytes": 246,
+      "sha256": "1409a522e890456a3e9047d36d23ec05f5a96e9ce60bf2aba8d569e20a279ecd"
+    },
+    {
+      "path": "engine/misc/box_ops.py",
+      "bytes": 2903,
+      "sha256": "507f491779819e8bbab76039d423a6f63f3498d3dde7ffcb0edaf798669fb3fa"
+    },
+    {
+      "path": "engine/misc/dist_utils.py",
+      "bytes": 8460,
+      "sha256": "99634940f76204b8e0269d925f26d7eb403a67a257a8df978b47160529d2afa3"
+    },
+    {
+      "path": "engine/misc/lazy_loader.py",
+      "bytes": 2211,
+      "sha256": "6cd831c6aa1eb13866933a21d42fa0fac3d772319120786362877b523bdf7c7d"
+    },
+    {
+      "path": "engine/misc/logger.py",
+      "bytes": 8579,
+      "sha256": "ee78e910dc325e2f6106819a45dc267042629c8f4d03b0f47905235874c4afa2"
+    },
+    {
+      "path": "engine/misc/profiler_utils.py",
+      "bytes": 872,
+      "sha256": "3e4c8355a7457f474f9f7e36af2c65ce9e878e7233d2becafe893fe29764ae7c"
+    },
+    {
+      "path": "engine/misc/visualizer.py",
+      "bytes": 931,
+      "sha256": "db3e1c6b23a3a7d8186c7786354b161859a4d00db60991a1e405f6eb484572d0"
+    },
+    {
+      "path": "engine/optim/__init__.py",
+      "bytes": 197,
+      "sha256": "873f91c02a22f14912420e03d53e90919cc8f9324f6d2166b6e919f80764ccef"
+    },
+    {
+      "path": "engine/optim/amp.py",
+      "bytes": 255,
+      "sha256": "6e11a55bca958224d062d6a11518aee62787b1018727d94a152428752c3e91cf"
+    },
+    {
+      "path": "engine/optim/ema.py",
+      "bytes": 3711,
+      "sha256": "bdd8ab69529b086f4ff4f229328a79e2153cbf6bda1c09fd015d7cb447bf208a"
+    },
+    {
+      "path": "engine/optim/lr_scheduler.py",
+      "bytes": 3057,
+      "sha256": "e02199d51be78a434771ff51ce4d22f11f7c83756d62f3104263568206a15374"
+    },
+    {
+      "path": "engine/optim/optim.py",
+      "bytes": 624,
+      "sha256": "4395e1fd941f13bec06b95732bb446df7d10256e74fd494a49511090bbc20cd0"
+    },
+    {
+      "path": "engine/optim/warmup.py",
+      "bytes": 1568,
+      "sha256": "ff80c9b762be57af4abd0a6a843d5d50bbc4887db19d85cb74887615d7ea7432"
+    },
+    {
+      "path": "engine/rtv4/__init__.py",
+      "bytes": 700,
+      "sha256": "14631246b1d2079c7bf2f56350f378a7e304a28092498f1d288aca694b214265"
+    },
+    {
+      "path": "engine/rtv4/box_ops.py",
+      "bytes": 2697,
+      "sha256": "ca374c756f45508f07fb8ba4850be327cefcd6eb199000dd9ccbd7d6545537ef"
+    },
+    {
+      "path": "engine/rtv4/denoising.py",
+      "bytes": 4772,
+      "sha256": "e6b755cd1eee2f6016d38b873c3ddffa18bc8bceb6044f92927144ef8da2eeef"
+    },
+    {
+      "path": "engine/rtv4/dfine_decoder.py",
+      "bytes": 34168,
+      "sha256": "a6a0ef9aa65fc5ee007b3cf04d5350ac7a56aa181cf82e8e9262ca57ef782b56"
+    },
+    {
+      "path": "engine/rtv4/dfine_utils.py",
+      "bytes": 6815,
+      "sha256": "c546cd277eded116783a29a1a9abea6408a4a807e748bd2c1222b4bbfdb88510"
+    },
+    {
+      "path": "engine/rtv4/dinov2_teacher.py",
+      "bytes": 4692,
+      "sha256": "7cce9fe6411eb51fe67ddea887aced859625b418c7c9a1538004511b5099df3f"
+    },
+    {
+      "path": "engine/rtv4/dinov3_teacher.py",
+      "bytes": 3709,
+      "sha256": "3a53fbf3116bd87d426d5ae35e3c79cf45239f09d4362f03f778daf5c5d69c29"
+    },
+    {
+      "path": "engine/rtv4/hybrid_encoder.py",
+      "bytes": 18015,
+      "sha256": "aa13da8ca52ecf8aec2b3df1e9dc1d6dd942271c5435409f898964c804e2a642"
+    },
+    {
+      "path": "engine/rtv4/matcher.py",
+      "bytes": 6258,
+      "sha256": "745aca6e52510171b4c616e5ae7d23bef916b0af989da7594e7348ce0cd3cf5e"
+    },
+    {
+      "path": "engine/rtv4/postprocessor.py",
+      "bytes": 3078,
+      "sha256": "434e982984a2d228aa998a4d28a088cf29c3d8224cbdd40e29ee42252c3515b6"
+    },
+    {
+      "path": "engine/rtv4/rtdetrv2_decoder.py",
+      "bytes": 25265,
+      "sha256": "8bac6e7d3eef57d0d8bab3cd13dd11e37f2cb4c673d632e807f1d43f599f8c15"
+    },
+    {
+      "path": "engine/rtv4/rtv4.py",
+      "bytes": 1677,
+      "sha256": "777b4cf21062fc52c7b759224dceedd6e3da2757c15c89a11a8899c806cb66c5"
+    },
+    {
+      "path": "engine/rtv4/rtv4_criterion.py",
+      "bytes": 30017,
+      "sha256": "4f71a0beba8757f352369f2117cdc7432cee2888127cec77241585766407ad87"
+    },
+    {
+      "path": "engine/rtv4/utils.py",
+      "bytes": 6373,
+      "sha256": "830dc50196fc92e5d3871b9bbb24834abe1928974c3e3d42aa4ffac38a0355b3"
+    },
+    {
+      "path": "engine/solver/__init__.py",
+      "bytes": 343,
+      "sha256": "e232d6a1bf7fa38af95f8c938b3c80cc5068c93e98e8793b20e460008fe00f02"
+    },
+    {
+      "path": "engine/solver/_solver.py",
+      "bytes": 30200,
+      "sha256": "d05f1cb5a4e2d33c98ab43b2020e6eedc667b7a97f1e7e2b46776eeb1b0af4e7"
+    },
+    {
+      "path": "engine/solver/clas_engine.py",
+      "bytes": 2443,
+      "sha256": "216be5a2d29d664265aea35c2c019742a29a6ff716f19fe14ec635c97c7d6396"
+    },
+    {
+      "path": "engine/solver/clas_solver.py",
+      "bytes": 2631,
+      "sha256": "41a5d8107889f39a0af86668cac4fed7c6ebf31171df7ac5e340d447b19ba029"
+    },
+    {
+      "path": "engine/solver/det_engine.py",
+      "bytes": 14356,
+      "sha256": "1fa5e7cb1896799bf628ea66caac125fdd65f5788fac91fd2f30dc3413b9dc2b"
+    },
+    {
+      "path": "engine/solver/det_solver.py",
+      "bytes": 13296,
+      "sha256": "0d56a061b5ccbea28aec1cf1af3c24d4b10d520a73c448c8e9ab19a758395c3d"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 281,
+      "sha256": "25a528ebfc269898c069a1f084e9c3d732ec5e9c225abebb17d86d9fbbe98cea"
+    },
+    {
+      "path": "train.py",
+      "bytes": 7027,
+      "sha256": "31a1a4b1278b27e0eff36789a6d28ea95c7d323d64c8e514cea947094092a3f0"
+    }
+  ]
+}

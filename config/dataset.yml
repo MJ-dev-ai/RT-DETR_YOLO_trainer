@@ -1,0 +1,48 @@
+# split 경로는 root 기준, annotation은 COCO JSON
+root: datasets
+
+train:
+    img_folder: images/train
+    ann_file: annotations/train.json
+
+val:
+    img_folder: images/val
+    ann_file: annotations/val.json
+
+# 별도 테스트 데이터가 없으면 test: null
+test:
+    img_folder: images/test
+    ann_file: annotations/test.json
+
+# COCO category_id: 클래스 이름
+num_classes: 2
+names:
+    0: Scratch
+    1: Dent
+
+# 학습 전용. false여도 필수 전처리는 유지
+augmentation:
+    enabled: true
+
+    # 0-based epoch, 종료값 미포함
+    schedule:
+        epoch: [4, 55, 60]
+
+    horizontal_flip:
+        p: 0.5  # 위 schedule과 무관하게 적용
+    color:
+        p: 0.5
+    mosaic:
+        probability: 0.5
+    zoom_out:
+        p: 0.5
+    crop:
+        p: 0.8
+
+    # collate 단계에서 적용
+    mixup:
+        mixup_prob: 0.5
+        mixup_epochs: [4, 55]
+
+    multiscale:
+        enabled: false

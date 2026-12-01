@@ -1,0 +1,58 @@
+# Python and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local tools and credentials
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Datasets and generated training/evaluation/inference outputs
+/datasets/
+/data/
+/output/
+/runs/
+/logs/
+/vis_dataset/
+**/events.out.tfevents.*
+*.log
+
+# Model files and caches (keep source/config/license files tracked)
+/weights/
+/pretrain/
+**/.cache/
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.engine
+*.plan
+
+# Temporary files
+*.tmp
+*.part
+*.swp
+*~
+
+# Test Codes
+tests/
+
+# Local commit messages
+/commit_messages.md

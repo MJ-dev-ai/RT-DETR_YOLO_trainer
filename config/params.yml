@@ -1,0 +1,74 @@
+# 상대경로: 프로젝트 루트 기준
+model:
+    backbone: hgnetv2_b0
+    teacher: dinov3_vitb16
+
+weights:
+    root: weights/
+    filename: RTv4-S-hgnet.pth  # 저장 또는 재개할 파일명
+    # 둘 다 false: 새 학습 / 둘 다 true: 오류
+    download: false  # 기본 가중치를 받아 새 학습
+    resume: false    # root/filename에서 학습 재개
+
+runtime:
+    device: cuda:0  # 또는 cpu
+    seed: 42
+
+output:
+    run_name: null  # null: 자동 생성
+    runs: output/runs/
+    logs: output/logs/
+    tensorboard: null  # null: 비활성화
+
+logging:
+    # logs/run_name 아래에 저장, null: 저장 안 함
+    console_file: train_console.log
+    metrics_file: metrics.jsonl
+    print_freq: 10  # iteration 간격
+
+train:
+    epoches: 70  # 재개 시에도 총 목표 epoch
+    imgsz: 544  # 정사각형 한 변, px
+    loader:
+        total_batch_size: 16  # 전체 batch 크기
+        num_workers: 4     # 0: 메인 프로세스에서 로드
+
+    use_amp: true
+    use_ema: true
+    clip_max_norm: 0.1
+
+    optimizer:
+        type: AdamW
+        lr: 0.0004
+        backbone_lr: 0.0002
+        weight_decay: 0.0001
+        betas: [0.9, 0.999]
+
+    scheduler:
+        name: cosine
+        warmup_iter: 2000  # iteration 수
+        flat_epoch: 64  # 높은 LR을 유지할 종료 epoch, 0: 유지 구간 없음
+
+    checkpoint:
+        checkpoint_freq: 5  # epoch 간격
+
+eval:
+    weights: null  # 평가할 체크포인트 경로 (필수)
+    split: val     # val 또는 test
+    output:
+        run_name: null  # null: 자동 생성
+        runs: output/eval/run/
+        logs: output/eval/log/
+    imgsz: 544
+    loader:
+        total_batch_size: 8
+        num_workers: 4
+
+predict:
+    weights: null  # 추론할 체크포인트 경로 (필수)
+    imgsz: 544
+    conf_threshold: 0.5  # 0~1, 낮은 점수의 검출 제거
+    output:
+        run_name: null
+        runs: output/predict/run/
+        logs: output/predict/log/

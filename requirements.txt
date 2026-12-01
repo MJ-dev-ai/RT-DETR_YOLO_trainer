@@ -1,0 +1,32 @@
+# Python 3.14 (standard CPython) / NVIDIA CUDA 12.8.
+# For CPU or another CUDA build, install matching torch/torchvision separately
+# and replace the two CUDA-specific pins below before installing this file.
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+torch==2.10.0+cu128
+torchvision==0.25.0+cu128
+numpy==2.3.5
+opencv-python>=4.13,<5
+Pillow
+PyYAML
+
+# Training, COCO evaluation and reporting
+faster-coco-eval>=1.6.5
+scipy
+tensorboard
+tqdm
+matplotlib
+calflops
+transformers
+rich
+
+# Dependencies imported by the bundled dataset/transform implementations
+packaging
+defusedxml
+sympy
+
+# Optional: install timm when using the TimmModel adapter.
+# Optional: xformers is only needed for the corresponding DINOv3 sparse layers.
+
+# Desktop UI
+PySide6
