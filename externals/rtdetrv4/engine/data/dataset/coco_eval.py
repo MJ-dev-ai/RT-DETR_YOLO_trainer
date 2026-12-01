@@ -57,7 +57,11 @@ class CocoEvaluator(object):
                     coco_eval.params.imgIds = list(img_ids)
                     coco_eval.evaluate()
 
-            self.eval_imgs[iou_type].append(np.array(coco_eval._evalImgs_cpp).reshape(len(coco_eval.params.catIds), len(coco_eval.params.areaRng), len(coco_eval.params.imgIds)))
+            evaluations = np.array(coco_eval._evalImgs_cpp).reshape(
+                len(coco_eval.params.catIds), len(coco_eval.params.areaRng),
+                len(coco_eval.params.imgIds)
+            )
+            self.eval_imgs[iou_type].append(evaluations)
 
     def synchronize_between_processes(self):
         for iou_type in self.iou_types:
@@ -191,10 +195,10 @@ def merge(img_ids, eval_imgs):
 
 
     merged_img_ids = np.array(merged_img_ids)
-    merged_eval_imgs = np.concatenate(merged_eval_imgs, axis=2).ravel()
-    # merged_eval_imgs = np.array(merged_eval_imgs).T.ravel()
+    merged_eval_imgs = np.concatenate(merged_eval_imgs, axis=2)
 
     # keep only unique (and in sorted order) images
     merged_img_ids, idx = np.unique(merged_img_ids, return_index=True)
+    merged_eval_imgs = merged_eval_imgs[:, :, idx].ravel()
 
     return merged_img_ids.tolist(), merged_eval_imgs.tolist()
