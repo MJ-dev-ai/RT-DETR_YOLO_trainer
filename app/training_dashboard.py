@@ -11,20 +11,7 @@ from PySide6.QtWidgets import (
 )
 
 
-def number(value):
-    return (float(value) if isinstance(value, (int, float))
-            and not isinstance(value, bool) and math.isfinite(value) else None)
-
-
-def metric_values(record: dict) -> dict:
-    """Extract comparable epoch metrics; missing values remain absent, not zero."""
-    values = {key: number(value) for key, value in record.items()}
-    ap = record.get("test_coco_eval_bbox", [])
-    values["map"] = number(ap[0]) if isinstance(ap, list) and ap else None
-    values["map50"] = number(ap[1]) if isinstance(ap, list) and len(ap) > 1 else None
-    p, r = values.get("test_precision"), values.get("test_recall")
-    values["f1"] = (2 * p * r / (p + r) if p + r else 0.0) if p is not None and r is not None else None
-    return values
+from src.core.training_metrics import TrainingMetrics
 
 
 class TrainingDashboard:
@@ -125,13 +112,13 @@ class TrainingDashboard:
         return chart, x, y, series, bounded
 
     def reset(self):
-        self.render([], 0)
+        self.render(TrainingMetrics([], 0, 0))
 
-    def render(self, records: list[dict], total_epochs: int) -> None:
+    def render(self, metrics: TrainingMetrics) -> None:
         """Render completed epochs; one completed epoch is visible as a point."""
         w = self.window
-        rows = [metric_values(record) for record in records]
-        latest = rows[-1] if rows else {}
+        rows = metrics.rows
+        latest = metrics.latest
         for key, label in self.cards.items():
             value = latest.get(key)
             label.setText(f"{value:.4f}" if value is not None else "—")
@@ -166,8 +153,8 @@ class TrainingDashboard:
                 table.setItem(i, j, QTableWidgetItem(text))
         if not rows:
             return
-        epoch = int(latest["epoch"]) + 1
-        w.trainEpochCardValue.setText(f"{epoch} / {total_epochs}")
+        epoch = metrics.epoch
+        w.trainEpochCardValue.setText(f"{epoch} / {metrics.total_epochs}")
         w.trainProgressBar.setValue(epoch)
         for key, label in (("train_loss", w.trainLossCardValue), ("map", w.trainMapCardValue)):
             value = latest.get(key)

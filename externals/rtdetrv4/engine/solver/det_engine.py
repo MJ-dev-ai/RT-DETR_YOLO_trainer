@@ -280,7 +280,13 @@ def evaluate(
     conf_threshold=0.5,
     iou_threshold=0.5,
     console_file=None,
+    report_predictions=None,
 ):
+    """Evaluate once; optionally retain detached CPU predictions for a final report.
+
+    report_predictions is caller-owned and updated by image ID. Ordinary epoch
+    evaluation leaves it unset and retains no extra predictions.
+    """
     model.eval()
     criterion.eval()
     coco_evaluator.cleanup()
@@ -344,6 +350,12 @@ def evaluate(
             #     results = postprocessor['segm'](results, outputs, orig_target_sizes, target_sizes)
 
             res = {target['image_id'].item(): output for target, output in zip(targets, results)}
+            if report_predictions is not None:
+                # Only the final best-model report retains predictions, on CPU.
+                report_predictions.update({
+                    image_id: {key: value.detach().cpu() for key, value in result.items()}
+                    for image_id, result in res.items()
+                })
             if coco_evaluator is not None:
                 coco_evaluator.update(res)
 

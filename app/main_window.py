@@ -1,12 +1,8 @@
-from datetime import datetime
-import json
-import os
-import sys
 
 from logging import Logger
 from pathlib import Path
 import yaml
-from PySide6.QtCore import QProcess, QProcessEnvironment, QTimer, Qt
+from PySide6.QtCore import QProcess, QTimer, Qt
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -34,7 +30,9 @@ from PySide6.QtWidgets import (
 from app.training_dashboard import TrainingDashboard
 from app.console_output import ConsoleOutput
 from app.ui_main_window import Ui_MainWindow
-from config import config
+from src.core.training_config import TrainOptions, prepare_training
+from src.core.training_metrics import calculate_metrics, read_metrics
+from src.train.training_process import TrainingProcess
 
 
 class MainWindow(QMainWindow):
@@ -288,26 +286,20 @@ class MainWindow(QMainWindow):
         self.datasetPathEdit.setReadOnly(True)
         self.trainWeightsEdit.setReadOnly(True)
         self.evalWeightsEdit.setReadOnly(True)
-        self.train_process = QProcess(self)
-        self.train_process.started.connect(self.on_train_started)
-        self.train_process.readyReadStandardOutput.connect(self.read_train_console)
+        self.train_process = TrainingProcess()
         self.train_console_output: ConsoleOutput | None = None
-        self.train_process.finished.connect(self.on_train_finished)
-        self.train_process.errorOccurred.connect(self.on_train_error)
+        self.process_timer = QTimer(self)
+        self.process_timer.setInterval(100)
+        self.process_timer.timeout.connect(self.poll_train_process)
         self.train_timer = QTimer(self)
         self.train_timer.setInterval(20_000)
         self.train_timer.timeout.connect(self.update_train_dashboard)
-        self.stop_process = QProcess(self)
-        self.stop_process.finished.connect(self.on_stop_finished)
-        self.stop_process.errorOccurred.connect(lambda _: self.train_process.kill())
         self.train_console_path: Path | None = None
         self.train_metrics_path: Path | None = None
-        self.train_stop_requested = False
         self.close_after_training = False
         self.trainStopButton.setText("■ Stop")
         self.eval_process = QProcess(self)
-        for process in (self.train_process, self.eval_process, self.stop_process):
-            process.stateChanged.connect(self.update_run_buttons)
+        self.eval_process.stateChanged.connect(self.update_run_buttons)
         self.update_run_buttons()
 
     def toggle_fullscreen(self) -> None:
@@ -436,180 +428,103 @@ class MainWindow(QMainWindow):
         self.update_run_buttons()
 
     def on_train_run(self) -> None:
-        """Freeze UI options into per-run YAML files and start the training child."""
+        """Collect widget values; shared application code prepares and starts the run."""
         self.update_run_buttons()
         if not self.trainRunButton.isEnabled():
             return
         try:
-            if not self.dataset_loaded or self.dataset_path is None:
-                raise ValueError("유효한 데이터셋을 먼저 선택하세요")
-            if not {"train", "val"}.issubset(self.annotation_paths):
-                raise ValueError("학습에는 train과 val split이 모두 필요합니다")
-            with config.PARAMS_YAML_PATH.open(encoding="utf-8") as file:
-                params = yaml.safe_load(file)
-            with config.DATASET_YAML_PATH.open(encoding="utf-8") as file:
-                dataset = yaml.safe_load(file)
-            if not isinstance(params, dict) or not isinstance(dataset, dict):
-                raise ValueError("기본 params/dataset YAML 형식이 잘못되었습니다")
-            params["model"] = {"backbone": self.trainBackboneCombo.currentText(),
-                               "teacher": self.trainTeacherCombo.currentText()}
-            mode = self.trainWeightModeCombo.currentIndex()
-            if mode == 1:
-                raise ValueError("기본 가중치 자동 다운로드는 아직 연결되지 않았습니다")
-            params["weights"].update(download=False, resume=mode == 2)
-            if mode == 2:
-                if self.train_model_path is None or not self.train_model_path.is_file():
-                    raise ValueError("재개할 체크포인트 파일을 선택하세요")
-                # Keep the teacher weights root; an absolute filename overrides it.
-                params["weights"]["filename"] = str(self.train_model_path.resolve())
-            params["runtime"].update(device=self.trainDeviceCombo.currentText(),
-                                     seed=self.trainSeedSpin.value())
-            train = params["train"]
-            train.update(epoches=self.trainEpochsSpin.value(),
-                         imgsz=self.trainImageSizeSpin.value(),
-                         use_amp=self.trainAmpCheck.isChecked(),
-                         use_ema=self.trainEmaCheck.isChecked())
-            train["loader"].update(total_batch_size=self.trainBatchSpin.value(),
-                                   num_workers=self.trainWorkersSpin.value())
-            train["optimizer"].update(type=self.trainOptimizerCombo.currentText(),
-                                     lr=self.trainLrSpin.value(),
-                                     backbone_lr=self.trainBackboneLrSpin.value(),
-                                     weight_decay=self.trainWeightDecaySpin.value())
-            train["scheduler"].update(name=self.trainSchedulerCombo.currentText(),
-                                     warmup_iter=self.trainWarmupSpin.value())
-            dataset.update(root=str(self.dataset_path.resolve()),
-                           names=dict(enumerate(self.class_names)),
-                           num_classes=len(self.class_names))
-            for split in ("train", "val", "test"):
-                dataset[split] = ({"img_folder": f"images/{split}",
-                                   "ann_file": str(self.annotation_paths[split].resolve())}
-                                  if split in self.annotation_paths else None)
-            augmentation = dataset["augmentation"]
-            augmentation["enabled"] = self.trainAugmentationCheck.isChecked()
-            # Short UI runs must not retain augmentation epochs beyond their length.
-            epochs = train["epoches"]
-            if "flat_epoch" in train["scheduler"]:
-                train["scheduler"]["flat_epoch"] = min(
-                    train["scheduler"]["flat_epoch"], epochs - 1
-                )
-            schedule = augmentation.get("schedule", {})
-            if "epoch" in schedule:
-                schedule["epoch"] = [min(value, epochs) for value in schedule["epoch"]]
-            mixup = augmentation.get("mixup", {})
-            if "mixup_epochs" in mixup:
-                mixup["mixup_epochs"] = [min(value, epochs) for value in mixup["mixup_epochs"]]
-            run_name = (self.trainRunNameEdit.text().strip()
-                        or datetime.now().strftime("run_%Y%m%d_%H%M%S_%f"))
-            if (Path(run_name).name != run_name or run_name in (".", "..")
-                    or any(c in run_name for c in '<>:"/\\|?*')):
-                raise ValueError("Run 이름은 경로 구분자 없는 폴더명이어야 합니다")
-            runs = self.trainRunsEdit.text().strip()
-            logs = self.trainLogsEdit.text().strip()
-            if not runs or not logs:
-                raise ValueError("Run과 log 저장 경로를 입력하세요")
-            run_dir = (config.ROOT_PATH / runs / run_name).resolve()
-            log_dir = (config.ROOT_PATH / logs / run_name).resolve()
-            params["output"].update(run_name=run_name,
-                                    runs=str(run_dir.parent), logs=str(log_dir.parent))
-            console_path = run_dir / "train_console.log"
-            metrics_path = log_dir / "metrics.jsonl"
-            params["logging"].update(console_file=str(console_path),
-                                     metrics_file=str(metrics_path))
-            run_dir.mkdir(parents=True, exist_ok=False)
-            log_dir.mkdir(parents=True, exist_ok=True)
-            params_path, dataset_path = run_dir / "params.yml", run_dir / "dataset.yml"
-            for path, values in ((params_path, params), (dataset_path, dataset)):
-                path.write_text(yaml.safe_dump(values, allow_unicode=True,
-                                                sort_keys=False), encoding="utf-8")
+            options = TrainOptions(
+                dataset=self.dataset_path, class_names=self.class_names,
+                annotations=self.annotation_paths,
+                backbone=self.trainBackboneCombo.currentText(),
+                teacher=self.trainTeacherCombo.currentText(),
+                weight_mode=self.trainWeightModeCombo.currentIndex(),
+                weights=self.train_model_path,
+                device=self.trainDeviceCombo.currentText(), seed=self.trainSeedSpin.value(),
+                epochs=self.trainEpochsSpin.value(), image_size=self.trainImageSizeSpin.value(),
+                amp=self.trainAmpCheck.isChecked(), ema=self.trainEmaCheck.isChecked(),
+                batch_size=self.trainBatchSpin.value(), workers=self.trainWorkersSpin.value(),
+                optimizer=self.trainOptimizerCombo.currentText(), lr=self.trainLrSpin.value(),
+                backbone_lr=self.trainBackboneLrSpin.value(),
+                weight_decay=self.trainWeightDecaySpin.value(),
+                scheduler=self.trainSchedulerCombo.currentText(),
+                warmup=self.trainWarmupSpin.value(),
+                augmentation=self.trainAugmentationCheck.isChecked(),
+                run_name=self.trainRunNameEdit.text(), runs=self.trainRunsEdit.text(),
+                logs=self.trainLogsEdit.text(),
+            )
+            run = prepare_training(options)
+            self.train_console_path = run.console_path
+            self.train_metrics_path = run.metrics_path
+            self.train_total_epochs = run.epochs
+            self.training_dashboard.reset()
+            self.trainConsoleEdit.clear()
+            self.trainConsoleEdit.setMaximumBlockCount(5000)
+            self.trainConsoleEdit.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+            self.train_console_output = ConsoleOutput(self.trainConsoleEdit, run.console_path)
+            self.trainConfigPreview.setPlainText(
+                run.params_path.read_text(encoding="utf-8") + "\n---\n"
+                + run.dataset_path.read_text(encoding="utf-8"))
+            self.trainProgressBar.setRange(0, run.epochs)
+            self.trainProgressBar.setValue(0)
+            for card in (self.trainEpochCardValue, self.trainLossCardValue,
+                         self.trainMapCardValue, self.trainEtaCardValue):
+                card.setText("—")
+            self.train_process.start(run)
         except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as error:
             message = f"학습 시작 실패: {error}"
             self.status_bar.showMessage(message)
+            self.globalStatusLabel.setText(message)
+            self.trainProgressBar.setFormat("학습 시작 실패")
             self.trainConsoleEdit.appendPlainText(message)
-            self.logger.exception("Failed to prepare training")
+            self.logger.exception("Failed to prepare or start training")
+            self.update_run_buttons()
             return
-
-        self.train_console_path = console_path
-        self.train_metrics_path = metrics_path
-        self.train_total_epochs = epochs
-        self.train_stop_requested = False
-        self.training_dashboard.reset()
-        self.trainConsoleEdit.clear()
-        self.trainConsoleEdit.setMaximumBlockCount(5000)
-        self.trainConsoleEdit.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
-        self.train_console_output = ConsoleOutput(self.trainConsoleEdit, console_path)
-        self.trainConfigPreview.setPlainText(
-            params_path.read_text(encoding="utf-8") + "\n---\n"
-            + dataset_path.read_text(encoding="utf-8"))
-        self.trainProgressBar.setRange(0, epochs)
-        self.trainProgressBar.setValue(0)
-        self.trainProgressBar.setFormat("학습 시작 중")
-        for card in (self.trainEpochCardValue, self.trainLossCardValue,
-                     self.trainMapCardValue, self.trainEtaCardValue):
-            card.setText("—")
-        self.trainRunButton.setEnabled(False)
-        self.trainStopButton.setEnabled(False)
-        self.train_process.setWorkingDirectory(str(config.ROOT_PATH))
-        env = QProcessEnvironment.systemEnvironment()
-        env.insert("PYTHONIOENCODING", "utf-8")
-        env.insert("PYTHONUNBUFFERED", "1")
-        env.insert("RTDETR_PROGRESS", "1")
-        self.train_process.setProcessEnvironment(env)
-        self.train_process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
-        self.train_process.start(sys.executable, [
-            "-u", "-m", "app.train_process", "--params", str(params_path),
-            "--dataset", str(dataset_path),
-        ])
-
-    def on_train_started(self) -> None:
-        if self.train_stop_requested:
-            self.on_train_stop()
-            return
+        self.process_timer.start()
         self.train_timer.start()
-        self.trainStopButton.setEnabled(True)
         self.trainProgressBar.setFormat("학습 중 · %v / %m epochs")
         self.globalStatusLabel.setText("●  학습 중")
+        self.update_run_buttons()
+
+    def poll_train_process(self) -> None:
+        """Update the console and observe completion without owning process mechanics."""
+        exit_code = self.train_process.poll()
+        self.read_train_console(final=exit_code is not None)
+        if exit_code is not None:
+            self.on_train_finished(exit_code)
 
     def read_train_console(self, *, final: bool = False) -> None:
-        """Display merged stdout/stderr immediately, independent of the metrics timer."""
-        data = bytes(self.train_process.readAllStandardOutput())
         if self.train_console_output is None:
             return
         try:
-            self.train_console_output.feed(data, final=final)
+            data = self.train_process.read_output()
+            if final:
+                while data:
+                    self.train_console_output.feed(data)
+                    data = self.train_process.read_output()
+                self.train_console_output.feed(b"", final=True)
+            else:
+                self.train_console_output.feed(data)
         except OSError as error:
             self.status_bar.showMessage(f"콘솔 파일 저장 실패: {error}")
-            self.logger.error("Failed to save console output: %s", error)
+            self.logger.error("Failed to read or save console output: %s", error)
 
     def update_train_dashboard(self) -> None:
-        """Poll completed epoch metrics; live console output is handled separately."""
         try:
-            if self.train_metrics_path and self.train_metrics_path.is_file():
-                with self.train_metrics_path.open(encoding="utf-8") as file:
-                    lines = file.readlines()
-                by_epoch = {}
-                for line in lines:
-                    if not line.endswith("\n"):
-                        continue
-                    try:
-                        stats = json.loads(line)
-                    except json.JSONDecodeError:
-                        continue
-                    if (isinstance(stats, dict) and type(stats.get("epoch")) is int
-                            and stats["epoch"] >= 0):
-                        by_epoch[stats["epoch"]] = stats
-                records = [by_epoch[epoch] for epoch in sorted(by_epoch)]
-                self.training_dashboard.render(records, self.train_total_epochs)
+            records = read_metrics(self.train_metrics_path)
+            self.training_dashboard.render(calculate_metrics(
+                records, getattr(self, "train_total_epochs", 0)))
         except (OSError, ValueError, TypeError) as error:
             self.status_bar.showMessage(f"로그 읽기 실패: {error}")
             self.logger.warning("Failed to read training logs: %s", error)
 
-    def on_train_finished(self, exit_code: int, exit_status) -> None:
+    def on_train_finished(self, exit_code: int) -> None:
+        self.process_timer.stop()
         self.train_timer.stop()
-        self.read_train_console(final=True)
         self.update_train_dashboard()
-        if self.train_stop_requested:
+        if self.train_process.stop_requested:
             status = "학습 중지"
-        elif exit_code == 0 and exit_status == QProcess.ExitStatus.NormalExit:
+        elif exit_code == 0:
             status = "학습 완료"
         else:
             status = f"학습 실패 (종료 코드 {exit_code}) · 콘솔 로그 확인"
@@ -617,66 +532,33 @@ class MainWindow(QMainWindow):
         self.globalStatusLabel.setText(status)
         self.status_bar.showMessage(status)
         self.update_run_buttons()
-        self.trainStopButton.setEnabled(False)
         if self.close_after_training:
             self.close()
 
-    def on_train_error(self, error) -> None:
-        if self.train_stop_requested and error == QProcess.ProcessError.Crashed:
-            # A forced user stop is reported by finished as stopped, not failed.
-            return
-        self.train_timer.stop()
-        self.update_train_dashboard()
-        message = f"학습 프로세스 오류: {self.train_process.errorString()}"
-        self.status_bar.showMessage(message)
-        self.trainConsoleEdit.appendPlainText(message)
-        self.globalStatusLabel.setText(message)
-        self.logger.error(message)
-        if error == QProcess.ProcessError.FailedToStart:
-            self.update_run_buttons()
-            self.trainStopButton.setEnabled(False)
-            self.trainProgressBar.setFormat("학습 시작 실패")
-            if self.close_after_training:
-                self.close()
-
     def on_train_stop(self) -> None:
-        """Stop training and DataLoader children; retain existing saved files."""
-        if self.train_process.state() == QProcess.ProcessState.NotRunning:
+        if not self.train_process.running:
             return
-        self.train_stop_requested = True
+        self.train_process.stop()
         self.train_timer.stop()
         self.trainStopButton.setEnabled(False)
         self.status_bar.showMessage("학습 중지 중")
         self.globalStatusLabel.setText("학습 중지 중")
         self.trainProgressBar.setFormat("학습 중지 중")
         self.logger.info("Training stop requested")
-        if self.train_process.state() == QProcess.ProcessState.Starting:
-            return
-        if os.name == "nt":
-            # Stop DataLoader children as well as the training process.
-            self.stop_process.start("taskkill", ["/PID", str(self.train_process.processId()),
-                                                 "/T", "/F"])
-        else:
-            self.train_process.kill()
-
-    def on_stop_finished(self, exit_code: int, exit_status) -> None:
-        if exit_code and self.train_process.state() != QProcess.ProcessState.NotRunning:
-            self.train_process.kill()
 
     def closeEvent(self, event) -> None:
-        if self.train_process.state() != QProcess.ProcessState.NotRunning:
+        if self.process_timer.isActive():
             event.ignore()
             self.close_after_training = True
-            if not self.train_stop_requested:
-                self.on_train_stop()
+            self.on_train_stop()
             return
         self.train_timer.stop()
         super().closeEvent(event)
 
     def update_run_buttons(self, *_args) -> None:
         """Allow train/eval only when idle and required input files are available."""
-        busy = any(process.state() != QProcess.ProcessState.NotRunning
-                   for process in (self.train_process, self.eval_process, self.stop_process))
+        busy = (self.process_timer.isActive() or self.train_process.running
+                or self.eval_process.state() != QProcess.ProcessState.NotRunning)
         dataset_ready = (self.dataset_loaded and self.dataset_path is not None
                          and self.dataset_path.is_dir())
         train_data = dataset_ready and all(
@@ -693,8 +575,7 @@ class MainWindow(QMainWindow):
                      and (self.dataset_path / "images" / split).is_dir())
         eval_weights = self.eval_model_path is not None and self.eval_model_path.is_file()
         self.trainStopButton.setEnabled(
-            self.train_process.state() == QProcess.ProcessState.Running
-            and not self.train_stop_requested
+            self.train_process.running and not self.train_process.stop_requested
         )
         self.trainRunButton.setEnabled(bool(not busy and train_data and train_weights))
         self.evalRunButton.setEnabled(bool(not busy and eval_data and eval_weights))
