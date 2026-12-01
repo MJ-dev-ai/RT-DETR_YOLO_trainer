@@ -93,4 +93,11 @@ class Validator:
         params = coco.params
         evaluation = coco.eval
 
-        iou_axis = params.iou
+        if self.args["plots"]: self.plot_metrics_curves(params, evaluation)
+        if self.args["save_json"]: self.save_predictions_json(params, evaluation)
+
+    def plot_metrics_curves(self, params, evaluation) -> None:
+        pass
+
+    def save_predictions_json(self, params, evaluation) -> None:
+        pass
