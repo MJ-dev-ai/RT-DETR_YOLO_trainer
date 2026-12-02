@@ -78,7 +78,7 @@ def export_onnx(
         raise RuntimeError(f"Failed to export ONNX to {output_path}: {e}") from e
 
 def export_tensorrt(onnx_path: str | Path, engine_path: str | Path) -> None:
-    """Export the model to TensorRT engine format.
+    """Build a TensorRT 11 engine from ONNX using the model's declared types.
     Args:
         onnx_path (str | Path): Path to the ONNX model file.
         engine_path (str | Path): Path to save the exported TensorRT engine file.
@@ -99,8 +99,8 @@ def export_tensorrt(onnx_path: str | Path, engine_path: str | Path) -> None:
 
     logger = trt.Logger(trt.Logger.WARNING)
     builder = trt.Builder(logger)
-    network_flags = 1 << int(trt.NetworkDefinitionCreationFlag.EXPLICIT_BATCH)
-    network = builder.create_network(network_flags)
+    # TensorRT 11 uses explicit batch and strong typing by default.
+    network = builder.create_network()
     parser = trt.OnnxParser(network, logger)
 
     with open(onnx_path, "rb") as f:

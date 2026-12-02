@@ -45,7 +45,7 @@ from app.ui_main_window import Ui_MainWindow
 from config import config
 from src.core.training_config import (
     RunConfig, TrainOptions, inspect_dataset, prepare_output_root, prepare_training,
-    save_run_config,
+    read_predict_names, save_run_config,
 )
 from src.core.training_metrics import TrainingMetrics, calculate_metrics, read_metrics
 from src.train.training_process import TrainingProcess
@@ -93,6 +93,9 @@ class UiState:
     eval_normalized: bool = True
     predict_model_path: Path | None = None
     predict_weights_ready: bool = False
+    predict_data_path: Path | None = None
+    predict_class_names: list[str] = field(default_factory=list)
+    predict_data_error: str = ""
     predict_run: RunConfig | None = None
     predict_files: list[Path] = field(default_factory=list)
     predict_selected: list[int] = field(default_factory=list)
@@ -130,7 +133,8 @@ class UiState:
     def can_predict(self) -> bool:
         return (not self.busy and bool(self.output_root.strip()) and not self.output_error
                 and self.predict_weights_ready
-                and bool(self.predict_files) and bool(self.class_names))
+                and bool(self.predict_files) and bool(self.predict_class_names)
+                and not self.predict_data_error)
 
 
 class MainWindow(QMainWindow):
@@ -404,6 +408,9 @@ class MainWindow(QMainWindow):
         self.evalBrowseWeightsButton.clicked.connect(self.on_eval_browse_weights_btn)
         self.evalRunButton.clicked.connect(lambda: self.on_inference_run("eval"))
         self.evalStopButton.clicked.connect(lambda: self.on_inference_stop("eval"))
+        self.predictDataPathEdit = self.ui.predictDataPathEdit
+        self.predictBrowseDataButton = self.ui.predictBrowseDataButton
+        self.predictBrowseDataButton.clicked.connect(self.on_predict_browse_data)
         self.predictRunButton.clicked.connect(lambda: self.on_inference_run("predict"))
         self.predictStopButton.clicked.connect(lambda: self.on_inference_stop("predict"))
         for mode in ("train", "eval", "predict"):
@@ -790,6 +797,31 @@ class MainWindow(QMainWindow):
         state.predict_weights_ready = (
             state.predict_model_path is not None and state.predict_model_path.is_file()
         )
+        state.predict_class_names = []
+        state.predict_data_error = ""
+        if state.predict_data_path is not None:
+            try:
+                state.predict_class_names = read_predict_names(state.predict_data_path)
+            except (OSError, ValueError, yaml.YAMLError) as error:
+                state.predict_data_error = f"Class YAML error: {error}"
+
+    def on_predict_browse_data(self) -> None:
+        """Select prediction class YAML independently of the training dataset."""
+        if self.state.busy:
+            return
+        filename, _ = QFileDialog.getOpenFileName(
+            self, "Select class YAML (data.yaml)", str(self.last_browse_folder),
+            "YAML files (*.yaml *.yml)",
+        )
+        if not filename:
+            return
+        self.state.predict_data_path = Path(filename).resolve()
+        self.last_browse_folder = self.state.predict_data_path.parent
+        self.refresh_input_state()
+        self.state.notice = self.state.predict_data_error or (
+            f"Loaded {len(self.state.predict_class_names)} prediction classes"
+        )
+        self.update_ui_state()
 
     def on_browse_output(self, *, folder: str | None = None) -> bool:
         """Commit a selected or typed root and create all six task directories.
@@ -932,21 +964,25 @@ class MainWindow(QMainWindow):
         try:
             with config.PARAMS_YAML_PATH.open(encoding="utf-8") as stream:
                 params = yaml.safe_load(stream)
-            with config.DATASET_YAML_PATH.open(encoding="utf-8") as stream:
-                dataset = yaml.safe_load(stream)
+            if mode == "eval":
+                with config.DATASET_YAML_PATH.open(encoding="utf-8") as stream:
+                    dataset = yaml.safe_load(stream)
+                dataset.update(root=str(state.dataset_path),
+                               names=dict(enumerate(state.class_names)),
+                               num_classes=len(state.class_names))
+                for split in ("train", "val", "test"):
+                    dataset[split] = ({"img_folder": f"images/{split}",
+                                       "ann_file": str(state.annotation_paths[split].resolve())}
+                                      if split in state.annotation_paths else None)
+            else:
+                dataset = {"names": list(state.predict_class_names),
+                           "num_classes": len(state.predict_class_names)}
             prefix = "eval" if mode == "eval" else "predict"
             params["model"]["backbone"] = getattr(self, f"{prefix}BackboneCombo").currentText()
             params["runtime"]["device"] = getattr(self, f"{prefix}DeviceCombo").currentText()
             size = getattr(self, f"{prefix}ImageSizeSpin").value()
             if size < 1:
                 raise ValueError("Image size must be positive")
-            dataset.update(root=str(state.dataset_path or config.ROOT_PATH),
-                           names=dict(enumerate(state.class_names)),
-                           num_classes=len(state.class_names))
-            for split in ("train", "val", "test"):
-                dataset[split] = ({"img_folder": f"images/{split}",
-                                   "ann_file": str(state.annotation_paths[split].resolve())}
-                                  if split in state.annotation_paths else None)
             options = params[mode]
             options["weights"]["rtdetr"] = str(getattr(state, f"{mode}_model_path").resolve())
             options.update(imgsz=size)
@@ -983,7 +1019,7 @@ class MainWindow(QMainWindow):
                 extra = []
             else:
                 state.predict_results = {}
-                state.predict_names = list(state.class_names)
+                state.predict_names = list(state.predict_class_names)
                 self.predict_output_buffer = b""
                 sources = run.params_path.parent / "sources.json"
                 sources.write_text(json.dumps([str(path.resolve()) for path in state.predict_files]),
@@ -1027,13 +1063,21 @@ class MainWindow(QMainWindow):
             self.predict_output_buffer += data
             lines = self.predict_output_buffer.split(b"\n")
             self.predict_output_buffer = lines.pop()
+            if final and self.predict_output_buffer:
+                lines.append(self.predict_output_buffer)
+                self.predict_output_buffer = b""
             visible = []
             for line in lines:
-                if not line.startswith(b"PREDICTION_RESULT "):
+                # tqdm writes CR progress without a newline on merged stderr.
+                # The next stdout record may therefore follow that progress text.
+                prefix, marker, payload = line.partition(b"PREDICTION_RESULT ")
+                if not marker:
                     visible.append(line + b"\n")
                     continue
+                if prefix:
+                    visible.append(prefix + b"\n")
                 try:
-                    record = json.loads(line[len(b"PREDICTION_RESULT "):])
+                    record = json.loads(payload)
                     self.state.predict_results[record["source"]] = record
                     message = (f"{Path(record['source']).name}: "
                                + (record["error"] if "error" in record
@@ -1042,9 +1086,6 @@ class MainWindow(QMainWindow):
                 except (ValueError, KeyError, TypeError) as error:
                     self.state.notice = f"Invalid prediction record: {error}"
             data = b"".join(visible)
-            if final:
-                data += self.predict_output_buffer
-                self.predict_output_buffer = b""
         if console is not None:
             try:
                 console.feed(data, final=final)
@@ -1074,6 +1115,23 @@ class MainWindow(QMainWindow):
             setattr(state, f"{mode}_status", ProcessStatus.COMPLETED if success else ProcessStatus.FAILED)
             state.execution_message = (f"{mode.title()} completed" if success
                                        else f"{mode.title()} failed (exit {exit_code})")
+            if success and mode == "predict" and state.predict_run is not None:
+                try:
+                    output = state.predict_run.params_path.parent / "predictions.jsonl"
+                    with output.open(encoding="utf-8") as stream:
+                        records = [json.loads(line) for line in stream if line.strip()]
+                    results = {record["source"]: record for record in records}
+                    expected = {str(path.resolve()) for path in state.predict_files}
+                    if len(records) != len(expected) or set(results) != expected:
+                        raise ValueError(
+                            f"Expected {len(expected)} image results, received {len(records)}"
+                        )
+                    state.predict_results = results
+                    if any("error" in record for record in records):
+                        raise ValueError("Some images failed; check the prediction results")
+                except (OSError, ValueError, KeyError, TypeError) as error:
+                    state.predict_status = ProcessStatus.FAILED
+                    state.execution_message = f"Cannot load complete prediction results: {error}"
             if success and mode == "eval" and state.eval_run is not None:
                 try:
                     output = state.eval_run.params_path.parent
@@ -1131,11 +1189,16 @@ class MainWindow(QMainWindow):
         self.rescanDatasetButton.setEnabled(not busy and state.selected_dataset_path is not None)
         self.predictRunButton.setEnabled(state.can_predict)
         self.predictRunButton.setToolTip(
-            state.output_error or ("Select or enter an output root"
+            state.predict_data_error or state.output_error or ("Select or enter an output root"
                                    if not state.output_root.strip() else
-            "Select dataset class names, a checkpoint and input images"
+            "Select class YAML, a checkpoint and input images"
                                    if not state.can_predict else ""))
         self.predictStopButton.setEnabled(state.predict_status == ProcessStatus.RUNNING)
+        self.predictDataPathEdit.setText(str(state.predict_data_path or ""))
+        self.predictDataPathEdit.setToolTip(
+            state.predict_data_error or
+            f"{len(state.predict_class_names)} classes; no dataset folders required"
+        )
         self.evalExportButton.setEnabled(not busy and bool(state.eval_report))
         self.predictExportButton.setEnabled(not busy and bool(state.predict_results))
         self.predictRemoveFilesButton.setEnabled(not busy and bool(state.predict_selected))
@@ -1362,7 +1425,7 @@ class MainWindow(QMainWindow):
             self.rendered_predictions = key
             labels, scores, boxes = record.get("labels", []), record.get("scores", []), record.get("boxes", [])
             self.predictDetectionsTable.setRowCount(len(labels))
-            names = state.predict_names or state.class_names
+            names = state.predict_names
             for row, (label, score, box) in enumerate(zip(labels, scores, boxes)):
                 name = names[label] if 0 <= label < len(names) else str(label)
                 for column, value in enumerate((label, name, f"{score:.4f}", *(f"{v:.1f}" for v in box))):

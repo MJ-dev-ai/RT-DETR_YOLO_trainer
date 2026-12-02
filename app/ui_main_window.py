@@ -1376,6 +1376,18 @@ class Ui_MainWindow(object):
 
         self.predictModelGroupLayout.addWidget(self.predictBrowseWeightsButton)
 
+        self.predictDataPathEdit = QLineEdit(self.predictModelGroup)
+        self.predictDataPathEdit.setObjectName(u"predictDataPathEdit")
+        self.predictDataPathEdit.setReadOnly(True)
+
+        self.predictModelGroupLayout.addWidget(self.predictDataPathEdit)
+
+        self.predictBrowseDataButton = QPushButton(self.predictModelGroup)
+        self.predictBrowseDataButton.setObjectName(u"predictBrowseDataButton")
+        self.predictBrowseDataButton.setMinimumSize(QSize(0, 36))
+
+        self.predictModelGroupLayout.addWidget(self.predictBrowseDataButton)
+
         self.predictParametersForm = QFormLayout()
         self.predictParametersForm.setSpacing(6)
         self.predictParametersForm.setObjectName(u"predictParametersForm")
@@ -2168,6 +2180,8 @@ class Ui_MainWindow(object):
         self.predictModelGroup.setTitle(QCoreApplication.translate("MainWindow", u"\ucd94\ub860 \ubaa8\ub378", None))
         self.predictWeightsEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\ud559\uc2b5\ub41c \uccb4\ud06c\ud3ec\uc778\ud2b8 \uacbd\ub85c", None))
         self.predictBrowseWeightsButton.setText(QCoreApplication.translate("MainWindow", u"\uccb4\ud06c\ud3ec\uc778\ud2b8 \uc120\ud0dd", None))
+        self.predictDataPathEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\ud074\ub798\uc2a4 \uc815\ubcf4 YAML (data.yaml)", None))
+        self.predictBrowseDataButton.setText(QCoreApplication.translate("MainWindow", u"\ud074\ub798\uc2a4 YAML \uc120\ud0dd", None))
         self.predictBackboneComboLabel.setText(QCoreApplication.translate("MainWindow", u"Backbone", None))
         self.predictBackboneCombo.setItemText(0, QCoreApplication.translate("MainWindow", u"hgnetv2_b0", None))
         self.predictBackboneCombo.setItemText(1, QCoreApplication.translate("MainWindow", u"hgnetv2_b1", None))

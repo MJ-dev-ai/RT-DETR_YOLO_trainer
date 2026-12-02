@@ -86,6 +86,26 @@ def inspect_dataset(root: Path) -> tuple[list[str], dict[str, Path]]:
     return names, annotations
 
 
+def read_predict_names(source: Path) -> list[str]:
+    """Read class metadata only; no dataset directories or annotations are needed."""
+    data = yaml.safe_load(source.read_text(encoding="utf-8-sig"))
+    if not isinstance(data, dict):
+        raise ValueError("Class YAML must be a mapping")
+    names = data.get("names")
+    if isinstance(names, dict):
+        if (any(type(key) is not int for key in names)
+                or sorted(names) != list(range(len(names)))):
+            raise ValueError("Class IDs must be consecutive integers starting at zero")
+        names = [names[key] for key in sorted(names)]
+    if (not isinstance(names, list) or not names
+            or any(not isinstance(name, str) or not name.strip() for name in names)):
+        raise ValueError("A nonempty list of class names is required")
+    for key in ("nc", "num_classes"):
+        if key in data and (type(data[key]) is not int or data[key] != len(names)):
+            raise ValueError(f"{key} must match the number of names")
+    return names
+
+
 def prepare_output_root(root: Path) -> Path:
     """Create the common logs/runs tree for all modes, preserving existing files."""
     root = root.resolve()

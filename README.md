@@ -48,17 +48,19 @@ python -m pip install -r requirements.txt
 ```
 
 CPU 또는 다른 CUDA 빌드를 사용한다면 `requirements.txt`의 torch/torchvision
-지정을 해당 환경에 맞게 변경해야 합니다. 배포 모델 기능에는 다음 패키지가 추가로 필요합니다.
-현재 기본 requirements에는 포함되어 있지 않습니다.
+지정을 해당 환경에 맞게 변경해야 합니다. 기본 requirements에는 다음 배포 모델
+패키지도 포함되어 있습니다. CPU 전용 설치에서는 `onnxruntime-gpu`를 `onnxruntime`으로
+바꾸고 `tensorrt-cu12`를 제외하세요.
 
-| 기능 | 추가 의존성 |
+| 기능 | 의존성 |
 | --- | --- |
 | ONNX export | `onnx` |
 | ONNX 추론·평가 | CPU용 `onnxruntime` 또는 CUDA용 `onnxruntime-gpu` |
-| TensorRT 빌드·실행 | TensorRT 10+ Python 패키지와 호환되는 CUDA·NVIDIA GPU 환경 |
+| TensorRT 빌드·실행 | `tensorrt-cu12==11.5.0.63` (Python 3.14 Windows 바인딩 지원), 호환 NVIDIA GPU·드라이버 |
 
 각 패키지가 사용 중인 Python·CUDA 버전을 지원하는지 확인하세요.
 TensorRT 실행에는 CPU 대체 경로가 없습니다.
+TensorRT 10으로 만든 engine은 ONNX에서 TensorRT 11로 다시 빌드하세요.
 
 ## 데이터와 설정
 
@@ -122,6 +124,11 @@ python run.py
 # 웹 UI
 python run_web.py
 ```
+
+데스크톱 Predict 탭에서는 체크포인트와 **클래스 YAML 선택**으로 `data.yaml`을
+선택한 뒤 이미지 파일 또는 폴더를 추가하고 **Predict All**을 실행합니다.
+클래스 YAML은 `names`와 선택적인 `nc`만 필요하며, dataset root·라벨·annotation은
+필요하지 않습니다. `nc`를 지정하면 `names` 개수와 일치해야 합니다.
 
 웹 UI는 터미널에 출력되는 토큰 포함 URL로 접속합니다. 브라우저를 닫아도 작업은
 계속되지만, `run_web.py` 런처를 종료하면 해당 서버가 소유한 학습·평가 작업도 종료됩니다.

@@ -2,6 +2,7 @@
 # For CPU or another CUDA build, install matching torch/torchvision separately
 # and replace the two CUDA-specific pins below before installing this file.
 --extra-index-url https://download.pytorch.org/whl/cu128
+--extra-index-url https://pypi.nvidia.com
 
 torch==2.10.0+cu128
 torchvision==0.25.0+cu128
@@ -15,8 +16,8 @@ PyYAML
 onnx
 onnxruntime-gpu
 
-# TensorRT 10 API, CUDA 12 build; match the version used to build saved engines.
-tensorrt-cu12>=10,<11
+# CUDA 12 build with Python 3.14 Windows bindings; rebuild engines after upgrades.
+tensorrt-cu12==11.5.0.63
 
 # Training, COCO evaluation and reporting
 faster-coco-eval>=1.6.5
