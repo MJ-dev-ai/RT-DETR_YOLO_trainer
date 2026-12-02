@@ -193,31 +193,37 @@ def build_train_config(
 def build_eval_config(
     params_path: str | Path | None = None,
     dataset_path: str | Path | None = None,
+    model_type: str = "rtdetr",
 ) -> yaml_config.YAMLConfig:
-    """Build evaluation config with trained model weights loaded on CPU."""
+    """Build evaluation config with a selected path; load RTv4 weights only."""
     dataset = read_yml(dataset_path or config.DATASET_YAML_PATH)
     dataset_root = config.ROOT_PATH / (dataset.get("root") or ".")
     result = yaml_utils.load_config(str(config.DEFAULT_CONFIG_PATH), {})
     params = read_yml(params_path or config.PARAMS_YAML_PATH)
     evaluation = params["eval"]
-    checkpoint = evaluation.get("weights")
+    weights = _resolve_inference_weights(evaluation)
+    result["eval"] = {**evaluation, "weights": weights}
+    if model_type not in weights:
+        raise ValueError(f"Unknown model type: {model_type}")
+    checkpoint = weights[model_type]
     if not checkpoint:
-        raise ValueError("Set eval.weights to the trained checkpoint path")
+        raise ValueError(f"Set eval.weights.{model_type} to the model path")
 
-    folder = config.RTDETR_PATH / "configs/defaults/backbones"
-    catalog = read_yml(folder / "index.yml")
-    name = params.get("model", {}).get("backbone", catalog["default"])
-    if name not in catalog["presets"]:
-        raise ValueError(f"Unknown backbone: {name}")
-    preset = yaml_utils.load_config(str(folder / catalog["presets"][name]["config"]), {})
-    yaml_utils.merge_dict(result, preset)
-    backbone = result["RTv4"]["backbone"]
-    if "local_model_dir" in result[backbone]:
-        # Native backbone loaders concatenate filenames to this directory.
-        directory = config.RTDETR_PATH / result[backbone]["local_model_dir"]
-        result[backbone]["local_model_dir"] = directory.resolve().as_posix() + "/"
-    if "pretrained" in result[backbone]:
-        result[backbone]["pretrained"] = False
+    if model_type == "rtdetr":
+        folder = config.RTDETR_PATH / "configs/defaults/backbones"
+        catalog = read_yml(folder / "index.yml")
+        name = params.get("model", {}).get("backbone", catalog["default"])
+        if name not in catalog["presets"]:
+            raise ValueError(f"Unknown backbone: {name}")
+        preset = yaml_utils.load_config(str(folder / catalog["presets"][name]["config"]), {})
+        yaml_utils.merge_dict(result, preset)
+        backbone = result["RTv4"]["backbone"]
+        if "local_model_dir" in result[backbone]:
+            # Native backbone loaders concatenate filenames to this directory.
+            directory = config.RTDETR_PATH / result[backbone]["local_model_dir"]
+            result[backbone]["local_model_dir"] = directory.resolve().as_posix() + "/"
+        if "pretrained" in result[backbone]:
+            result[backbone]["pretrained"] = False
 
     split = evaluation.get("split", "val")
     if split not in ("val", "test") or not dataset.get(split):
@@ -256,6 +262,7 @@ def build_eval_config(
         "log_dir": str(config.ROOT_PATH / output.get("logs", "output/eval/log/") / run_name),
     }
     result.update(
+        weights=checkpoint, model_type=model_type,
         eval_weights=str(config.ROOT_PATH / checkpoint), resume=None, tuning=None,
         use_ema=False, use_amp=False, summary_dir=None,
         output_dir=str(config.ROOT_PATH / output.get("runs", "output/eval/run/") / run_name),
@@ -269,24 +276,30 @@ def build_eval_config(
         result[key] = value
     _set_log_paths(result, params)
     cfg = yaml_config.YAMLConfig(str(config.DEFAULT_CONFIG_PATH), **result)
-    _load_model_weights(cfg, config.ROOT_PATH / checkpoint)
+    cfg.weights = checkpoint
+    if model_type == "rtdetr":
+        _load_model_weights(cfg, Path(checkpoint))
     return cfg
 
 
 def build_predict_config(
     params_path: str | Path | None = None,
     dataset_path: str | Path | None = None,
+    model_type: str = "rtdetr",
 ) -> yaml_config.YAMLConfig:
-    """Build inference config with trained model weights loaded on CPU.
+    """Build prediction config with a selected path; load RTv4 weights only.
 
     The prediction runner applies confidence filtering after postprocessing.
     """
     result = yaml_utils.load_config(str(config.DEFAULT_CONFIG_PATH), {})
     params = read_yml(params_path or config.PARAMS_YAML_PATH)
     prediction = params["predict"]
-    checkpoint = prediction.get("weights")
+    weights = _resolve_inference_weights(prediction)
+    if model_type not in weights:
+        raise ValueError(f"Unknown model type: {model_type}")
+    checkpoint = weights[model_type]
     if not checkpoint:
-        raise ValueError("Set predict.weights to the trained checkpoint path")
+        raise ValueError(f"Set predict.weights.{model_type} to the model path")
     size = prediction.get("imgsz", result["eval_spatial_size"][0])
     if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
         raise ValueError("predict.imgsz must be a positive integer")
@@ -294,20 +307,21 @@ def build_predict_config(
     if isinstance(threshold, bool) or not isinstance(threshold, (int, float)) or not 0 <= threshold <= 1:
         raise ValueError("predict.conf_threshold must be between 0 and 1")
 
-    folder = config.RTDETR_PATH / "configs/defaults/backbones"
-    catalog = read_yml(folder / "index.yml")
-    name = params.get("model", {}).get("backbone", catalog["default"])
-    if name not in catalog["presets"]:
-        raise ValueError(f"Unknown backbone: {name}")
-    preset = yaml_utils.load_config(str(folder / catalog["presets"][name]["config"]), {})
-    yaml_utils.merge_dict(result, preset)
-    backbone = result["RTv4"]["backbone"]
-    if "local_model_dir" in result[backbone]:
-        # Native backbone loaders concatenate filenames to this directory.
-        directory = config.RTDETR_PATH / result[backbone]["local_model_dir"]
-        result[backbone]["local_model_dir"] = directory.resolve().as_posix() + "/"
-    if "pretrained" in result[backbone]:
-        result[backbone]["pretrained"] = False
+    if model_type == "rtdetr":
+        folder = config.RTDETR_PATH / "configs/defaults/backbones"
+        catalog = read_yml(folder / "index.yml")
+        name = params.get("model", {}).get("backbone", catalog["default"])
+        if name not in catalog["presets"]:
+            raise ValueError(f"Unknown backbone: {name}")
+        preset = yaml_utils.load_config(str(folder / catalog["presets"][name]["config"]), {})
+        yaml_utils.merge_dict(result, preset)
+        backbone = result["RTv4"]["backbone"]
+        if "local_model_dir" in result[backbone]:
+            # Native backbone loaders concatenate filenames to this directory.
+            directory = config.RTDETR_PATH / result[backbone]["local_model_dir"]
+            result[backbone]["local_model_dir"] = directory.resolve().as_posix() + "/"
+        if "pretrained" in result[backbone]:
+            result[backbone]["pretrained"] = False
     dataset = read_yml(dataset_path or config.DATASET_YAML_PATH)
     names = dataset["names"]
     if not names:
@@ -321,6 +335,7 @@ def build_predict_config(
     if num_classes != len(names):
         raise ValueError("num_classes must match the number of names")
     result.update(
+        weights=checkpoint, model_type=model_type,
         num_classes=num_classes, remap_mscoco_category=False,
         eval_spatial_size=[size, size], resume=None, tuning=None,
         use_ema=False, use_amp=False, summary_dir=None,
@@ -329,7 +344,7 @@ def build_predict_config(
     )
     result["scaler"]["enabled"] = False
     result["predict"] = {
-        "weights": str(config.ROOT_PATH / checkpoint), "imgsz": size,
+        "weights": weights, "imgsz": size,
         "conf_threshold": float(threshold), "names": names,
     }
     result["execution"] = {
@@ -338,8 +353,21 @@ def build_predict_config(
     }
     _set_log_paths(result, params)
     cfg = yaml_config.YAMLConfig(str(config.DEFAULT_CONFIG_PATH), **result)
-    _load_model_weights(cfg, config.ROOT_PATH / checkpoint)
+    if model_type == "rtdetr":
+        _load_model_weights(cfg, Path(checkpoint))
     return cfg
+
+
+def _resolve_inference_weights(options: dict) -> dict[str, str | None]:
+    """Resolve RTv4, ONNX, and TensorRT weight paths against the project root."""
+    paths = options.get("weights") or {}
+    if not isinstance(paths, dict):
+        raise ValueError("weights must map rtdetr, onnx, and tensorrt to model paths")
+    return {
+        model_type: str((config.ROOT_PATH / paths[model_type]).resolve())
+        if paths.get(model_type) else None
+        for model_type in ("rtdetr", "onnx", "tensorrt")
+    }
 
 
 def _load_model_weights(cfg: yaml_config.YAMLConfig, path: Path) -> None:

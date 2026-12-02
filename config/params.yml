@@ -54,7 +54,10 @@ train:
         checkpoint_freq: 5  # epoch 간격
 
 eval:
-    weights: null  # 평가할 체크포인트 경로 (필수)
+    weights:  # 상대경로는 프로젝트 루트 기준, 사용하지 않는 형식은 null
+        rtdetr: null  # .pth
+        onnx: null  # .onnx
+        tensorrt: null  # .engine 또는 .trt
     split: val     # val 또는 test
     output:
         run_name: null  # null: 자동 생성
@@ -66,7 +69,10 @@ eval:
         num_workers: 4
 
 predict:
-    weights: null  # 추론할 체크포인트 경로 (필수)
+    weights:
+        rtdetr: null  # .pth
+        onnx: null  # .onnx
+        tensorrt: null  # .engine 또는 .trt
     imgsz: 544
     conf_threshold: 0.5  # 0~1, 낮은 점수의 검출 제거
     output:

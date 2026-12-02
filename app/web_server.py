@@ -232,7 +232,8 @@ class Trainer:
             dataset.update(root=str(dataset_root), names=dict(enumerate(names)), num_classes=len(names))
             for split in ("train", "val", "test"):
                 dataset[split] = dict(img_folder=f"images/{split}", ann_file=str(annotations[split])) if split in annotations else None
-            params["eval"].update(weights=str(weight), imgsz=values["image_size"], split=values["split"],
+            params["eval"]["weights"]["rtdetr"] = str(weight)
+            params["eval"].update(imgsz=values["image_size"], split=values["split"],
                 val_conf_threshold=values["conf_threshold"], val_match_iou_threshold=values["iou_threshold"],
                 loader=dict(total_batch_size=values["batch_size"], num_workers=values["workers"]),
                 output=dict(run_name=values["run_name"], runs=runs, logs=logs))

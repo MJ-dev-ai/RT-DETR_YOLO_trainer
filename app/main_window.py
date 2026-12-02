@@ -948,7 +948,8 @@ class MainWindow(QMainWindow):
                                    "ann_file": str(state.annotation_paths[split].resolve())}
                                   if split in state.annotation_paths else None)
             options = params[mode]
-            options.update(weights=str(getattr(state, f"{mode}_model_path").resolve()), imgsz=size)
+            options["weights"]["rtdetr"] = str(getattr(state, f"{mode}_model_path").resolve())
+            options.update(imgsz=size)
             options["output"].update(
                 runs=str(Path(state.output_root) / config.RUNS_FOLDER / mode),
                 logs=str(Path(state.output_root) / config.LOGS_FOLDER / mode),
