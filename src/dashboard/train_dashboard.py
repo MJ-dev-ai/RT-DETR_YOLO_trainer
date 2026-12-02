@@ -1,23 +1,29 @@
 """Training metric cards, curves and history backed by completed epoch records."""
 import math
 from datetime import timedelta
+from typing import TYPE_CHECKING
 
-from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
-from PySide6.QtCore import QMargins, QPointF, Qt
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtCharts import QChart, QLineSeries, QValueAxis
+from PySide6.QtCore import QEvent, QMargins, QObject, QPointF, Qt
+from PySide6.QtGui import QColor, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
-    QBoxLayout, QFrame, QHeaderView, QLabel,
+    QBoxLayout, QFrame, QGraphicsScene, QHeaderView, QLabel, QSizePolicy,
     QTableWidgetItem, QVBoxLayout,
 )
 
 
 from src.core.training_metrics import TrainingMetrics
+from src.dashboard.curves import CurveData, build_training_curve
+
+if TYPE_CHECKING:
+    from app.main_window import MainWindow
 
 
-class TrainingDashboard:
-    """Own chart series and metric cards within the existing main-window UI."""
+class TrainingDashboard(QObject):
+    """Own rendered training charts and metric cards within the main-window UI."""
 
-    def __init__(self, window):
+    def __init__(self, window: "MainWindow") -> None:
+        super().__init__(window)
         self.window = window
         self.cards = {}
         row = window.ui.trainMetricsLayout
@@ -43,18 +49,26 @@ class TrainingDashboard:
         window.ui.trainMapCardTitle.setText("mAP 50–95")
         window.ui.trainEtaCardTitle.setText("ETA")
         window.trainLossCardValue.setToolTip("보조·증류 loss를 포함한 전체 학습 loss")
-        self.loss = self._chart(window.trainLossChart, "Loss · train / val", [
-            (f"{prefix}_loss_{name}", f"{label} {name}", color, prefix == "test_val")
-            for name, color in (("mal", "#62dfa0"), ("bbox", "#67baff"), ("giou", "#f2c66d"))
-            for prefix, label in (("train", "Train"), ("test_val", "Val"))
-        ], False)
-        self.metrics = self._chart(window.trainMetricsChart, "Validation metrics", [
-            ("map", "mAP 50–95", "#62dfa0", False),
-            ("map50", "mAP 50", "#b0df76", False),
-            ("test_precision", "Precision", "#67baff", False),
-            ("test_recall", "Recall", "#f2c66d", False),
-            ("f1", "F1", "#d89cf1", False),
-        ], True)
+        self.loss_chart = QPixmap()
+        self.metrics_chart = QPixmap()
+        self.loss_view = QLabel()
+        self.metrics_view = QLabel()
+        for frame, label in (
+            (window.trainLossChart, self.loss_view),
+            (window.trainMetricsChart, self.metrics_view),
+        ):
+            layout = frame.layout()
+            while layout.count():
+                item = layout.takeAt(0)
+                if item.widget():
+                    item.widget().hide()
+                    item.widget().deleteLater()
+            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            label.setMinimumSize(1, 230)
+            label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+            layout.setContentsMargins(0, 0, 0, 0)
+            layout.addWidget(label)
+            label.installEventFilter(self)
         self.columns = [
             ("epoch", "Epoch"), ("train_loss_mal", "MAL"),
             ("train_loss_bbox", "BBox"), ("train_loss_giou", "GIoU"),
@@ -69,20 +83,12 @@ class TrainingDashboard:
         table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.render(TrainingMetrics([], 0, 0))
 
-    def _chart(
-        self,
-        frame: QFrame,
-        title: str,
-        definitions: list[tuple[str, str, str, bool]],
-        bounded: bool,
-    ) -> tuple[QChart, QValueAxis, QValueAxis, dict[str, QLineSeries], bool]:
-        """Replace frame contents with a Qt-owned chart and return its render handles."""
-        layout = frame.layout()
-        while layout.count():
-            item = layout.takeAt(0)
-            if item.widget():
-                item.widget().hide()
-                item.widget().deleteLater()
+    def create_chart(
+        self, title: str,
+        curves: list[tuple[CurveData, str, str, bool]],
+        last_epoch: int, bounded: bool,
+    ) -> QPixmap:
+        """Render prepared epoch curves; scores use [0, 1], losses auto-scale."""
         chart = QChart()
         chart.setTitle(title)
         chart.setMargins(QMargins(4, 4, 4, 4))
@@ -101,8 +107,8 @@ class TrainingDashboard:
             axis.setLinePenColor(QColor("#505663"))
         chart.addAxis(x, Qt.AlignmentFlag.AlignBottom)
         chart.addAxis(y, Qt.AlignmentFlag.AlignLeft)
-        series = {}
-        for key, label, color, dashed in definitions:
+        high = 0.0
+        for curve, label, color, dashed in curves:
             line = QLineSeries()
             line.setName(label)
             pen = QPen(QColor(color), 2)
@@ -113,13 +119,42 @@ class TrainingDashboard:
             chart.addSeries(line)
             line.attachAxis(x)
             line.attachAxis(y)
-            series[key] = line
-        view = QChartView(chart)
-        view.setRenderHint(QPainter.RenderHint.Antialiasing)
-        view.setMinimumHeight(230)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(view)
-        return chart, x, y, series, bounded
+            line.replace([QPointF(a, b) for a, b in zip(curve.x, curve.y)])
+            high = max(high, max(curve.y, default=0))
+        x.setRange(0.5, max(2, last_epoch + 0.5))
+        x.setTickType(QValueAxis.TickType.TicksDynamic)
+        x.setTickAnchor(1)
+        x.setTickInterval(max(1, math.ceil(last_epoch / 5)))
+        y.setRange(0, 1 if bounded else max(1, high * 1.15))
+        scene = QGraphicsScene()
+        scene.addItem(chart)
+        chart.resize(900, 600)
+        scene.setSceneRect(0, 0, 900, 600)
+        pixmap = QPixmap(900, 600)
+        pixmap.fill(QColor("#131519"))
+        painter = QPainter(pixmap)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        try:
+            scene.render(painter)
+        finally:
+            painter.end()
+        return pixmap
+
+    def display_charts(self) -> None:
+        """Fit cached images to labels without rebuilding curves on resize."""
+        for label, image in (
+            (self.loss_view, self.loss_chart), (self.metrics_view, self.metrics_chart),
+        ):
+            if not image.isNull():
+                label.setPixmap(image.scaled(
+                    label.size(), Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation,
+                ))
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if event.type() == QEvent.Type.Resize:
+            self.display_charts()
+        return super().eventFilter(watched, event)
 
     def render(self, metrics: TrainingMetrics) -> None:
         """Render completed epochs; one completed epoch is visible as a point."""
@@ -129,21 +164,29 @@ class TrainingDashboard:
         for key, label in self.cards.items():
             value = latest.get(key)
             label.setText(f"{value:.4f}" if value is not None else "—")
-        for chart, x, y, series, bounded in (self.loss, self.metrics):
-            high = 0.0
-            for key, line in series.items():
-                points = [QPointF(row["epoch"] + 1, row[key]) for row in rows
-                          if row.get(key) is not None]
-                line.replace(points)
-                high = max(high, max((point.y() for point in points), default=0))
-            last = int(latest.get("epoch", 0)) + 1
-            x.setRange(0.5, max(2, last + 0.5))
-            x.setTickType(QValueAxis.TickType.TicksDynamic)
-            x.setTickAnchor(1)
-            x.setTickInterval(max(1, math.ceil(last / 5)))
-            y.setRange(0, 1 if bounded else max(1, high * 1.15))
-            chart.setTitle(chart.title().split(" · awaiting")[0] +
-                           (" · awaiting first epoch" if not rows else ""))
+        loss_curves = [
+            (build_training_curve(rows, f"{prefix}_loss_{name}", "Loss"),
+             f"{label} {name}", color, prefix == "test_val")
+            for name, color in (("mal", "#62dfa0"), ("bbox", "#67baff"), ("giou", "#f2c66d"))
+            for prefix, label in (("train", "Train"), ("test_val", "Val"))
+        ]
+        metric_curves = [
+            (build_training_curve(rows, key, "Score"), label, color, False)
+            for key, label, color in (
+                ("map", "mAP 50–95", "#62dfa0"), ("map50", "mAP 50", "#b0df76"),
+                ("test_precision", "Precision", "#67baff"),
+                ("test_recall", "Recall", "#f2c66d"), ("f1", "F1", "#d89cf1"),
+            )
+        ]
+        last_epoch = int(latest.get("epoch", 0)) + 1
+        suffix = " · awaiting first epoch" if not rows else ""
+        self.loss_chart = self.create_chart(
+            "Loss · train / val" + suffix, loss_curves, last_epoch, False,
+        )
+        self.metrics_chart = self.create_chart(
+            "Validation metrics" + suffix, metric_curves, last_epoch, True,
+        )
+        self.display_charts()
         table = w.trainHistoryTable
         table.setRowCount(len(rows))
         for i, row in enumerate(rows):

@@ -1,4 +1,4 @@
-"""Prepare chart coordinates from validator reports without Qt or reevaluation."""
+"""Prepare chart coordinates from evaluation reports and training history."""
 
 from dataclasses import dataclass
 from math import isfinite
@@ -12,7 +12,7 @@ class ReportCurve(TypedDict):
 
 @dataclass
 class CurveData:
-    """Owned display coordinates in [0, 1], with explicit axis labels."""
+    """Owned display coordinates with explicit axis labels."""
 
     x: list[float]
     y: list[float]
@@ -56,3 +56,20 @@ def build_recall_curve(curves: dict[str, ReportCurve], category: int) -> CurveDa
 def build_f1_curve(curves: dict[str, ReportCurve], category: int) -> CurveData:
     """Copy confidence/F1 pairs computed by validator; do not recompute metrics."""
     return _select_curve(curves, category, "F1", "Confidence", "F1")
+
+
+def build_training_curve(
+    rows: list[dict], metric: str, ylabel: str,
+) -> CurveData:
+    """Copy finite epoch/metric pairs; convert zero-based epochs for display.
+
+    Missing values are omitted together with their epoch. Input rows are unchanged;
+    scores and losses are read from training history without reevaluating the model.
+    """
+    result = CurveData([], [], "Epoch", ylabel)
+    for row in rows:
+        epoch, value = row.get("epoch"), row.get(metric)
+        if epoch is not None and value is not None and isfinite(epoch) and isfinite(value):
+            result.x.append(epoch + 1)
+            result.y.append(value)
+    return result

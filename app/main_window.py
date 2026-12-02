@@ -39,8 +39,8 @@ from PySide6.QtWidgets import (
     QFileDialog,
 )
 
-from src.dashboard.validation import ValidationDashboard
-from app.training_dashboard import TrainingDashboard
+from src.dashboard.validation_dashboard import ValidationDashboard
+from src.dashboard.train_dashboard import TrainingDashboard
 from app.console_output import ConsoleOutput
 from app.ui_main_window import Ui_MainWindow
 from config import config
