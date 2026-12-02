@@ -3,15 +3,18 @@ root: datasets
 
 train:
     img_folder: images/train
+    lbl_folder: labels/train
     ann_file: annotations/train.json
 
 val:
     img_folder: images/val
+    lbl_folder: labels/val
     ann_file: annotations/val.json
 
 # 별도 테스트 데이터가 없으면 test: null
 test:
     img_folder: images/test
+    lbl_folder: labels/test
     ann_file: annotations/test.json
 
 # COCO category_id: 클래스 이름
