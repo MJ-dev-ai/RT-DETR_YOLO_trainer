@@ -30,7 +30,7 @@ class TrainingProcess:
     def running(self) -> bool:
         return self.process is not None and self.process.poll() is None
 
-    def start(self, run: RunConfig, *, mode: str = "train", detached: bool = False) -> None:
+    def start(self, run: RunConfig, *, mode: str = "train") -> None:
         """Launch the same Python/module command as the Qt application."""
         if mode not in ("train", "eval"):
             raise ValueError("Unknown execution mode")
@@ -43,19 +43,15 @@ class TrainingProcess:
         env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1",
                    RTDETR_PROGRESS="1", MPLBACKEND="Agg")
         command = [sys.executable, "-u", "-m", "src.train.training_process", "--params",
-                   str(run.params_path), "--dataset", str(run.dataset_path), "--mode", mode]
-        if detached:
-            command += ["--status", str(run.params_path.parent / "process_status.json")]
-            if os.name != "nt":
-                command.insert(0, "nohup")
+                   str(run.params_path), "--dataset", str(run.dataset_path), "--mode", mode,
+                   "--status", str(run.params_path.parent / "process_status.json")]
         with self.output_path.open("wb") as output:
             self.process = subprocess.Popen(
                 command,
                 cwd=config.CODE_PATH, env=env, stdin=subprocess.DEVNULL,
                 stdout=output, stderr=subprocess.STDOUT,
                 start_new_session=os.name != "nt",
-                creationflags=(subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS
-                               if detached and os.name == "nt" else 0),
+                creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
             )
 
     def read_output(self) -> bytes:
@@ -97,6 +93,15 @@ class TrainingProcess:
                 os.killpg(self.process.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
+
+    def close(self) -> None:
+        """Stop the owned process tree and wait for termination during shutdown."""
+        self.stop()
+        if self.stop_process is not None:
+            self.stop_process.wait(timeout=10)
+        self.poll()
+        if self.process is not None:
+            self.process.wait(timeout=10)
 
 
 if __name__ == "__main__":

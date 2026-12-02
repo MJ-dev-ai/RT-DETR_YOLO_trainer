@@ -13,6 +13,8 @@ import secrets
 import shutil
 import signal
 import subprocess
+import sys
+import threading
 from urllib.parse import urlsplit
 
 import yaml
@@ -170,7 +172,7 @@ class Trainer:
         return jobs
 
     def start(self, payload: dict) -> dict:
-        """Validate form values, use shared YAML preparation, launch one detached worker."""
+        """Validate form values, prepare shared YAML, and launch one owned worker."""
         if any(job["status"] in ACTIVE for job in self.history()):
             raise ValueError("A job is already active. Wait for it to finish before starting another.")
         mode = payload["mode"]
@@ -242,7 +244,7 @@ class Trainer:
             created_at=datetime.now(timezone.utc).isoformat())
         self._save(self.job)
         try:
-            self.process.start(run, mode=mode, detached=True)
+            self.process.start(run, mode=mode)
         except OSError:
             self.job.update(status="failed", exit_code=-1)
             self._save(self.job)
@@ -258,6 +260,11 @@ class Trainer:
             self.job["status"] = "stopping"
             self._save(self.job)
         return self.job or {}
+
+    def close(self) -> None:
+        """Stop this server's worker tree and persist its final state before exit."""
+        self.process.close()
+        self.refresh()
 
     def status(self, job_id: str = "") -> dict:
         jobs = self.history()
@@ -317,6 +324,12 @@ class TrainerServer(HTTPServer):
 
     def service_actions(self) -> None:
         self.trainer.refresh()
+
+    def server_close(self) -> None:
+        try:
+            self.trainer.close()
+        finally:
+            super().server_close()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -396,11 +409,12 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    """Serve only the UI; closing a browser or server leaves detached jobs running."""
+    """Serve the UI and stop owned jobs on shutdown or launcher pipe closure."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=WEB_CONFIG)
     parser.add_argument("--host")
     parser.add_argument("--port", type=int)
+    parser.add_argument("--parent-pipe", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     settings = read_yaml(args.config)
     if args.host is not None:
@@ -414,13 +428,33 @@ def main() -> None:
     server = TrainerServer((settings["host"], settings["port"]), settings)
     print(f"Listening on {settings['host']}:{server.server_port}", flush=True)
     print(f"Open: http://127.0.0.1:{server.server_port}/#token={server.token}", flush=True)
-    print("Use an SSH tunnel for remote access. Jobs continue when this server closes.", flush=True)
+    print("Use an SSH tunnel for remote access. Closing run_web stops this server's jobs.", flush=True)
     def interrupt(signum, frame):
         raise KeyboardInterrupt
-    signal.signal(signal.SIGTERM, interrupt)
+    signals = [signal.SIGINT, signal.SIGTERM]
+    signals += [getattr(signal, name) for name in ("SIGHUP", "SIGBREAK")
+                if hasattr(signal, name)]
+    handlers = {number: signal.signal(number, interrupt) for number in signals}
+    if args.parent_pipe:
+        def watch_parent():
+            # EOF also arrives if the launcher is killed without running finally.
+            sys.stdin.buffer.read()
+            server.shutdown()
+
+        threading.Thread(target=watch_parent, daemon=True).start()
     try:
         server.serve_forever(poll_interval=.5)
     except KeyboardInterrupt:
         pass
     finally:
-        server.server_close()
+        for number in handlers:
+            signal.signal(number, signal.SIG_IGN)
+        try:
+            server.server_close()
+        finally:
+            for number, handler in handlers.items():
+                signal.signal(number, handler)
+
+
+if __name__ == "__main__":
+    main()

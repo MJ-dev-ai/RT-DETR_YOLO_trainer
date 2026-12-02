@@ -3,7 +3,7 @@
 Run the web UI with the same Python environment used for training:
 
 ```bash
-cd /workspace/codes/your_project
+cd /workspace/codes
 python run_web.py
 ```
 
@@ -14,18 +14,18 @@ Python interpreter, so the training dependencies must be installed there.
 
 ## SSH access
 
-The defaults in `config/web.yml` bind only to `127.0.0.1:8080` and allow loopback
-clients. From the local computer:
+The current Docker setup binds to `0.0.0.0:8080` inside the container. Its bridge
+IP is `172.17.0.2`; `allowed_clients` includes the Docker host `172.17.0.1` for
+SSH forwarding and the client PC `192.168.0.35`. From the local computer:
 
 ```bash
-ssh -N -L 127.0.0.1:8080:127.0.0.1:8080 mingyu_jang@REMOTE_HOST
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18080:172.17.0.2:8080 mingyu_jang@192.168.0.188
 ```
 
-Then open the printed `http://127.0.0.1:8080/#token=...` URL locally. SSH carries
-web traffic through port 22; the HTTP service itself still listens on port 8080.
-If local port 8080 is occupied, use `-L 127.0.0.1:18080:127.0.0.1:8080` and open
-port 18080 instead. Client source ports are temporary; `allowed_clients` restricts
-source IP addresses, and `port` specifies the server's listening port.
+Open `http://127.0.0.1:18080/#token=...` using the token printed by the server.
+SSH carries web traffic through port 22; the HTTP service listens on port 8080.
+Recheck the container IP if it is recreated. `allowed_clients` restricts source
+IP addresses, and `port` specifies the server's listening port.
 
 When the web process is inside Docker, either use Linux host networking with the
 loopback defaults, or publish the container port to the remote host's loopback
@@ -100,12 +100,19 @@ state. The dashboard provides loss/AP charts, final PR/P/R/F1 curves, class
 metrics, a confusion matrix, logs and downloadable report/configuration files.
 Predict and advanced augmentation editing are intentionally absent.
 
-On Linux, workers start through `nohup` in a new session with file-backed output
-and closed stdin. Closing the browser or stopping the web server leaves workers
-running. Stop in the web UI terminates the owned worker process group. Windows
-uses a detached process and `taskkill /T` for the equivalent lifecycle.
+`run_web.py` owns a separate web server process, which owns the Train/Eval worker
+and its DataLoader children. Workers use the same Python environment and write
+their output to files. They no longer start through `nohup` or Windows detached mode.
 
-Run history survives browser/server restarts. A worker from an earlier server
+Closing the browser or SSH tunnel leaves jobs running. Stopping `run_web.py`
+with Ctrl+C, SIGTERM or SIGHUP closes its control pipe. The server stops accepting
+requests, terminates its worker tree, waits for exit, saves `stopped`, and releases
+the HTTP port. If the launcher is forcibly killed, pipe closure still requests
+server cleanup. Linux uses the worker process group; Windows uses `taskkill /T /F`.
+Stop the launcher, rather than forcibly killing the web server child itself.
+Shutdown stops work immediately; it does not save a new training checkpoint.
+
+Run history survives browser/server restarts. A legacy worker from an earlier server
 session is shown as **detached**: its files remain readable, new jobs are blocked,
 and its final status is recovered from `process_status.json`. Stop is available
 only for workers started by the current server; use the remote terminal to manage
@@ -115,7 +122,7 @@ run's metadata entry from `state_dir` to release the stale active-job guard.
 
 ## Files
 
-- `run_web.py`: entry point.
+- `run_web.py`: launcher and web server process owner.
 - `config/web.yml`: networking, path root, history location, refresh interval.
 - `app/web_server.py`: authenticated API, server file browser and process ownership.
 - `app/web/index.html`, `app/web/app.js`, `app/web/style.css`: UI assets.
