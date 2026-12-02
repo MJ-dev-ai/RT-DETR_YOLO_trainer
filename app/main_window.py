@@ -10,7 +10,7 @@ import signal
 import sys
 
 import yaml
-from PySide6.QtCore import QEvent, QPointF, QProcess, QProcessEnvironment, QTimer, Qt
+from PySide6.QtCore import QEvent, QProcess, QProcessEnvironment, QTimer, Qt
 from PySide6.QtGui import QImageReader, QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -39,6 +39,7 @@ from PySide6.QtWidgets import (
     QFileDialog,
 )
 
+from src.dashboard.validation import ValidationDashboard
 from app.training_dashboard import TrainingDashboard
 from app.console_output import ConsoleOutput
 from app.ui_main_window import Ui_MainWindow
@@ -150,29 +151,11 @@ class MainWindow(QMainWindow):
         self.connect_ui()
         self.initialize()
         self.training_dashboard = TrainingDashboard(self)
-        self.eval_curve_chart = self.training_dashboard._chart(
-            self.evalCurveCanvas, "Evaluation curves",
-            [("curve", "All classes", "#58cf8e", False)], True,
-        )
-        self.evalCurveCanvas.layout().itemAt(0).widget().setMinimumHeight(80)
-        layout = self.evalConfusionCanvas.layout()
-        while layout.count():
-            item = layout.takeAt(0)
-            if item.widget():
-                item.widget().hide()
-        self.eval_matrix_view = QLabel("Awaiting evaluation")
-        self.eval_matrix_view.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.eval_matrix_view.setMinimumSize(1, 1)
-        self.eval_matrix_view.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+        self.validation_dashboard = ValidationDashboard(self)
         self.predictImageViewer.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
-        layout.addWidget(self.eval_matrix_view)
-        self.eval_matrix_view.installEventFilter(self)
         self.predictImageViewer.installEventFilter(self)
         self.preview_image_path: Path | None = None
         self.preview_pixmap = QPixmap()
-        self.matrix_image_path: Path | None = None
-        self.matrix_pixmap = QPixmap()
-        self.rendered_eval = None
         self.rendered_predictions = None
         self.update_ui_state()
 
@@ -516,18 +499,10 @@ class MainWindow(QMainWindow):
         )
         for mode, process in (("eval", self.eval_process), ("predict", self.predict_process)):
             process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
-            process.stateChanged.connect(
-                lambda value, mode=mode: self.on_inference_process_state_changed(mode, value)
-            )
-            process.finished.connect(
-                lambda code, status, mode=mode: self.on_inference_finished(mode, code, status)
-            )
-            process.errorOccurred.connect(
-                lambda error, mode=mode: self.on_inference_error(mode, error)
-            )
-            process.readyReadStandardOutput.connect(
-                lambda mode=mode: self.on_inference_output(mode)
-            )
+            process.stateChanged.connect(lambda value, mode=mode: self.on_inference_process_state_changed(mode, value))
+            process.finished.connect(lambda code, status, mode=mode: self.on_inference_finished(mode, code, status))
+            process.errorOccurred.connect(lambda error, mode=mode: self.on_inference_error(mode, error))
+            process.readyReadStandardOutput.connect(lambda mode=mode: self.on_inference_output(mode))
         # Dataset details now live in the HUD; keep the picker to one compact row.
         for label in (self.datasetSplitStatusLabel, self.datasetClassesLabel,
                       self.datasetAnnotationStatusLabel):
@@ -940,7 +915,7 @@ class MainWindow(QMainWindow):
         self.update_ui_state()
 
     def eventFilter(self, watched, event) -> bool:
-        if event.type() == QEvent.Type.Resize and hasattr(self, "rendered_eval"):
+        if event.type() == QEvent.Type.Resize and hasattr(self, "validation_dashboard"):
             self.update_ui_state()
         return super().eventFilter(watched, event)
 
@@ -1319,66 +1294,14 @@ class MainWindow(QMainWindow):
                 label.update()
 
         self.status_bar.showMessage(state.notice)
-        if not hasattr(self, "rendered_eval"):
+        if not hasattr(self, "validation_dashboard"):
             return
         eval_active = state.eval_status in (ProcessStatus.STARTING, ProcessStatus.RUNNING,
                                            ProcessStatus.STOPPING)
         self.evalProgressBar.setRange(0, 0 if eval_active else 1)
         self.evalProgressBar.setValue(int(state.eval_status == ProcessStatus.COMPLETED))
         self.evalProgressBar.setFormat(state.execution_message if state.execution_task == "eval" else "Idle")
-        key = (id(state.eval_report), id(state.eval_metrics), state.eval_curve, state.eval_class)
-        if self.rendered_eval != key:
-            self.rendered_eval = key
-            rows = state.eval_report.get("classes", [])
-            names = ["All classes", *(row["name"] for row in rows)]
-            if [self.evalCurveClassCombo.itemText(i) for i in range(self.evalCurveClassCombo.count())] != names:
-                self.evalCurveClassCombo.blockSignals(True)
-                self.evalCurveClassCombo.clear()
-                self.evalCurveClassCombo.addItems(names)
-                self.evalCurveClassCombo.setCurrentIndex(state.eval_class)
-                self.evalCurveClassCombo.blockSignals(False)
-            self.evalPerformanceTable.setRowCount(len(rows))
-            columns = ("name", "images", "instances", "precision", "recall", "f1", "ap50", "map")
-            for row_index, row in enumerate(rows):
-                for column, name in enumerate(columns):
-                    value = row.get(name)
-                    text = "—" if value is None else f"{value:.4f}" if isinstance(value, float) else str(value)
-                    self.evalPerformanceTable.setItem(row_index, column, QTableWidgetItem(text))
-            values = state.eval_metrics
-            ap = values.get("coco_eval_bbox", [])
-            p, r = values.get("precision"), values.get("recall")
-            f1 = (2*p*r/(p+r) if p+r else 0.0) if p is not None and r is not None else None
-            for label, value in ((self.evalMapCardValue, ap[0] if ap else None),
-                                  (self.evalPrecisionCardValue, p), (self.evalRecallCardValue, r),
-                                  (self.evalF1CardValue, f1)):
-                label.setText("—" if value is None else f"{value:.4f}")
-            chart, x_axis, y_axis, series, _ = self.eval_curve_chart
-            curve_key = ("PR", "P", "R", "F1")[state.eval_curve]
-            curve = state.eval_report.get("curves", {}).get(curve_key, {})
-            category = state.eval_class - 1 if state.eval_class else len(rows)
-            points = []
-            if curve and category < len(curve["y"]):
-                points = [QPointF(x, y) for x, y in zip(curve["x"], curve["y"][category]) if y is not None]
-            series["curve"].replace(points)
-            series["curve"].setPointsVisible(False)
-            series["curve"].setName(names[state.eval_class] if state.eval_class < len(names) else "All classes")
-            chart.setTitle(self.evalCurveTypeCombo.currentText())
-            x_axis.setTitleText("Recall" if curve_key == "PR" else "Confidence")
-            x_axis.setLabelFormat("%.1f")
-            x_axis.setRange(0, 1)
-            y_axis.setRange(0, 1)
-        matrix_path = (state.eval_run.params_path.parent /
-                       ("confusion_matrix_normalized.png" if state.eval_normalized else "confusion_matrix.png")
-                       if state.eval_run and state.eval_report else None)
-        if matrix_path != self.matrix_image_path:
-            self.matrix_image_path = matrix_path
-            self.matrix_pixmap = QPixmap(str(matrix_path)) if matrix_path else QPixmap()
-        if not self.matrix_pixmap.isNull():
-            self.eval_matrix_view.setPixmap(self.matrix_pixmap.scaled(
-                self.eval_matrix_view.size(), Qt.AspectRatioMode.KeepAspectRatio,
-                Qt.TransformationMode.SmoothTransformation))
-        else:
-            self.eval_matrix_view.setText("Awaiting evaluation")
+        self.validation_dashboard.render(state)
 
         files = state.predict_files
         listed = [self.predictFilesList.item(i).toolTip() for i in range(self.predictFilesList.count())]

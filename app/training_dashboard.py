@@ -69,7 +69,14 @@ class TrainingDashboard:
         table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.render(TrainingMetrics([], 0, 0))
 
-    def _chart(self, frame, title, definitions, bounded):
+    def _chart(
+        self,
+        frame: QFrame,
+        title: str,
+        definitions: list[tuple[str, str, str, bool]],
+        bounded: bool,
+    ) -> tuple[QChart, QValueAxis, QValueAxis, dict[str, QLineSeries], bool]:
+        """Replace frame contents with a Qt-owned chart and return its render handles."""
         layout = frame.layout()
         while layout.count():
             item = layout.takeAt(0)
