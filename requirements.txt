@@ -10,6 +10,14 @@ opencv-python>=4.13,<5
 Pillow
 PyYAML
 
+# ONNX export and CUDA 12 inference (includes the CPU execution provider).
+# For CPU-only inference, replace onnxruntime-gpu with onnxruntime.
+onnx
+onnxruntime-gpu
+
+# TensorRT 10 API, CUDA 12 build; match the version used to build saved engines.
+tensorrt-cu12>=10,<11
+
 # Training, COCO evaluation and reporting
 faster-coco-eval>=1.6.5
 scipy
